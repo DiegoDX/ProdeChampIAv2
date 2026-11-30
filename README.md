@@ -36,6 +36,7 @@ En construcción. El trabajo está dividido en issues; cada issue se entrega en 
 - `src/Prode.Api`: Web API (configuración, inyección de dependencias y endpoints).
 - `tests/Prode.UnitTests`: tests con xUnit.
 - `tests/Prode.IntegrationTests`: tests de los endpoints con `WebApplicationFactory` y SQLite en memoria (no requieren SQL Server).
+- `tests/Prode.ArchitectureTests`: tests de arquitectura (dependencias entre capas y uso de `TimeProvider`).
 
 **Configurar la cadena de conexión**
 
@@ -126,6 +127,30 @@ Reglas del archivo:
 - `stage` es `Group` o `Knockout`.
 - Si ya existe un equipo con el mismo código (por ejemplo, de otro torneo), se reutiliza y se ignora el nombre del archivo.
 - La importación es todo o nada: si hay algún error, la API responde `400` con los mensajes por campo (ej. `matches[1].awayCode`) y no guarda nada. Un usuario que no es administrador recibe `403`.
+
+**Verificaciones del CI**
+
+En cada PR y en cada push a `main`, el job `backend` del CI ejecuta en este orden (cualquier fallo lo deja en rojo):
+
+1. **Formato**: `dotnet format --verify-no-changes` comprueba que el código respeta `backend/.editorconfig`.
+2. **Build con advertencias como errores**: `backend/Directory.Build.props` activa los analizadores de .NET (`latest-recommended`) y las reglas de estilo, y trata toda advertencia como error.
+3. **Tests unitarios y de integración.**
+4. **Tests de arquitectura**: Domain no depende de Application, Infrastructure, Api ni EF Core; Application no depende de Infrastructure ni Api; los controladores no dependen de Infrastructure; ningún código de producción usa `DateTime.Now` ni `DateTime.UtcNow`.
+5. **Dependencias vulnerables**: `dotnet list package --vulnerable --include-transitive` no debe encontrar paquetes con vulnerabilidades conocidas.
+
+Para correrlas localmente:
+
+```bash
+cd backend
+dotnet format --verify-no-changes   # sin el flag, corrige el formato
+dotnet build
+dotnet test tests/Prode.UnitTests
+dotnet test tests/Prode.IntegrationTests
+dotnet test tests/Prode.ArchitectureTests
+dotnet list package --vulnerable --include-transitive
+```
+
+Si una regla del analizador no tiene sentido para el proyecto, se desactiva en `backend/.editorconfig` con un comentario que explique por qué; nunca con `#pragma` en el código.
 
 ### Ejecutar el frontend
 Pendiente: se completa con el issue del esqueleto de Angular.
