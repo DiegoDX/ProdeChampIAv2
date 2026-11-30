@@ -1,0 +1,128 @@
+# Reglas de estilo del backend (issue #24). Con EnforceCodeStyleInBuild y
+# TreatWarningsAsErrors, las reglas marcadas como "warning" rompen el build.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,xml,json}]
+indent_size = 2
+
+[*.cs]
+indent_size = 4
+
+# --- Usings ---
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_diagnostic.IDE0065.severity = warning
+# Usings sin uso
+dotnet_diagnostic.IDE0005.severity = warning
+# CS1591: GenerateDocumentationFile se activa solo para que el build detecte IDE0005;
+# el proyecto no exige comentarios XML en los miembros públicos.
+dotnet_diagnostic.CS1591.severity = none
+
+# --- Namespaces ---
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+
+# --- Llaves ---
+# Llaves siempre en línea nueva (estilo Allman)
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+# Llaves obligatorias salvo en sentencias de una sola línea
+csharp_prefer_braces = when_multiline:warning
+dotnet_diagnostic.IDE0011.severity = warning
+
+# --- var ---
+# var cuando el tipo es evidente o es un tipo integrado; libre en el resto
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = true:suggestion
+dotnet_diagnostic.IDE0007.severity = warning
+
+# --- Espacios ---
+csharp_space_after_cast = false
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_around_binary_operators = before_and_after
+csharp_space_after_comma = true
+csharp_space_before_comma = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_parentheses = false
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+# Formato (espacios, sangría, saltos de línea)
+dotnet_diagnostic.IDE0055.severity = warning
+
+# --- Calificadores y modificadores ---
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_diagnostic.IDE0003.severity = warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_diagnostic.IDE0049.severity = warning
+
+# --- Nombres ---
+# Interfaces: prefijo I
+dotnet_naming_rule.interfaces_begin_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_begin_with_i.style = prefix_i
+dotnet_naming_rule.interfaces_begin_with_i.severity = warning
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.required_prefix = I
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+
+# Tipos, miembros no campo y constantes: PascalCase
+dotnet_naming_rule.types_pascal.symbols = types_and_members
+dotnet_naming_rule.types_pascal.style = pascal
+dotnet_naming_rule.types_pascal.severity = warning
+dotnet_naming_symbols.types_and_members.applicable_kinds = class, struct, enum, delegate, method, property, event, namespace
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal
+dotnet_naming_rule.constants_pascal.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+
+# Campos static readonly: PascalCase, igual que las constantes
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal.style = pascal
+dotnet_naming_rule.static_readonly_pascal.severity = warning
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+
+# Resto de campos privados: _camelCase
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# Parámetros y variables locales: camelCase
+dotnet_naming_rule.locals_camel.symbols = locals_and_parameters
+dotnet_naming_rule.locals_camel.style = camel
+dotnet_naming_rule.locals_camel.severity = warning
+dotnet_naming_symbols.locals_and_parameters.applicable_kinds = parameter, local
+dotnet_naming_style.camel.capitalization = camel_case
+
+dotnet_diagnostic.IDE1006.severity = warning
+
+# Las migraciones las genera EF Core: no se les aplican analizadores ni estilo.
+[**/Migrations/*.cs]
+generated_code = true
+
+# Proyectos de tests
+[tests/**/*.cs]
+# CA1707: los nombres de test siguen la convención Method_Scenario_ExpectedResult,
+# que usa guiones bajos a propósito para que se lean en el reporte de tests.
+dotnet_diagnostic.CA1707.severity = none

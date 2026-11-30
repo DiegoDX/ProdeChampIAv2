@@ -27,7 +27,7 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
         var matches = ValidateMatches(request.Matches ?? [], teams.Select(t => t.Code).ToHashSet(), errors);
 
         if (errors.Count > 0)
-            return TournamentResult<ImportTournamentResponse>.Invalid(errors.ToDictionary(e => e.Key, e => e.Value.ToArray()));
+            return TournamentResult.Invalid<ImportTournamentResponse>(errors.ToDictionary(e => e.Key, e => e.Value.ToArray()));
 
         // Un equipo que ya existe (mismo código) se reutiliza: una selección juega varios torneos.
         var codes = teams.Select(t => t.Code).ToList();
@@ -53,7 +53,7 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
 
         await tournaments.AddAsync(tournament, cancellationToken);
 
-        return TournamentResult<ImportTournamentResponse>.Success(
+        return TournamentResult.Success<ImportTournamentResponse>(
             new ImportTournamentResponse(tournament.Id, tournament.Name, tournament.Teams.Count, tournament.Matches.Count));
     }
 
@@ -72,7 +72,7 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
         {
             if (!TryParseEnumName<MatchStatus>(status, out var parsed))
             {
-                return TournamentResult<IReadOnlyList<MatchDto>>.Invalid(
+                return TournamentResult.Invalid<IReadOnlyList<MatchDto>>(
                     new Dictionary<string, string[]> { ["status"] = [TournamentMessages.MatchStatusInvalid] },
                     TournamentMessages.MatchStatusInvalid);
             }
@@ -80,10 +80,10 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
         }
 
         if (!await tournaments.ExistsAsync(tournamentId, cancellationToken))
-            return TournamentResult<IReadOnlyList<MatchDto>>.NotFound(TournamentMessages.TournamentNotFound);
+            return TournamentResult.NotFound<IReadOnlyList<MatchDto>>(TournamentMessages.TournamentNotFound);
 
         var matches = await tournaments.GetMatchesAsync(tournamentId, statusFilter, cancellationToken);
-        return TournamentResult<IReadOnlyList<MatchDto>>.Success(matches.Select(ToDto).ToList());
+        return TournamentResult.Success<IReadOnlyList<MatchDto>>(matches.Select(ToDto).ToList());
     }
 
     private static List<ValidTeam> ValidateTeams(IReadOnlyList<ImportTeamRequest?> teams, Dictionary<string, List<string>> errors)
@@ -206,7 +206,9 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
         // AssumeUniversal solo aplica al formato con "Z" literal, que no trae offset propio.
         if (!DateTimeOffset.TryParseExact(value, KickoffFormats, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
             || parsed.Offset != TimeSpan.Zero)
+        {
             return false;
+        }
 
         utc = parsed.UtcDateTime;
         return true;

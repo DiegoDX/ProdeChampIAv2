@@ -1,0 +1,12 @@
+<!-- Configuración común a todos los proyectos del backend (issue #24).
+     Cualquier advertencia del compilador o de los analizadores rompe el build. -->
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Necesario para que el build detecte usings sin uso (IDE0005). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

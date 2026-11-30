@@ -24,9 +24,33 @@ jobs:
       - name: Restore
         run: dotnet restore
 
+      # Falla si el código no respeta backend/.editorconfig
+      - name: Format
+        run: dotnet format --no-restore --verify-no-changes
+
+      # Directory.Build.props trata toda advertencia (compilador y analizadores) como error
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
-      # Solo tests unitarios: no requieren SQL Server
-      - name: Test
-        run: dotnet test --no-build --configuration Release --verbosity normal
+      # Unitarios y de integración (SQLite en memoria): no requieren SQL Server
+      - name: Unit and integration tests
+        run: |
+          dotnet test tests/Prode.UnitTests --no-build --configuration Release --verbosity normal
+          dotnet test tests/Prode.IntegrationTests --no-build --configuration Release --verbosity normal
+
+      # Reglas de CLAUDE.md: dependencias entre capas y uso de TimeProvider
+      - name: Architecture tests
+        run: dotnet test tests/Prode.ArchitectureTests --no-build --configuration Release --verbosity normal
+
+      # Respaldo: normalmente la auditoría de NuGet ya hace fallar el restore (NU190x es error
+      # por TreatWarningsAsErrors). El comando no devuelve error al encontrar vulnerabilidades,
+      # así que se revisa su salida. --no-restore evita un segundo restore que fallaría sin
+      # listar los paquetes, y pipefail hace que un error del comando no se pierda en el tee.
+      - name: Vulnerable dependencies
+        run: |
+          set -o pipefail
+          dotnet list package --vulnerable --include-transitive --no-restore 2>&1 | tee vulnerable-packages.txt
+          if grep -q "has the following vulnerable packages" vulnerable-packages.txt; then
+            echo "::error::Hay paquetes con vulnerabilidades conocidas"
+            exit 1
+          fi

@@ -4,6 +4,8 @@ namespace Prode.UnitTests.Domain;
 
 public class PredictionScorerTests
 {
+    private static readonly string[] ActualTopScorers = ["Messi"];
+
     [Theory]
     [InlineData(2, 1, 2, 1, 5)] // Resultado exacto
     [InlineData(2, 0, 3, 1, 3)] // Solo ganador local
@@ -62,7 +64,7 @@ public class PredictionScorerTests
         int? predictedChampionId, int? actualChampionId, string predictedTopScorer, int expected)
     {
         var points = PredictionScorer.ScoreSpecial(
-            predictedChampionId, actualChampionId, predictedTopScorer, new[] { "Messi" });
+            predictedChampionId, actualChampionId, predictedTopScorer, ActualTopScorers);
 
         Assert.Equal(expected, points);
     }
