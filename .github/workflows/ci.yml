@@ -42,7 +42,9 @@ jobs:
       - name: Architecture tests
         run: dotnet test tests/Prode.ArchitectureTests --no-build --configuration Release --verbosity normal
 
-      # El comando no devuelve error al encontrar vulnerabilidades: se revisa su salida
+      # Respaldo: normalmente la auditoría de NuGet ya hace fallar el restore (NU190x es error
+      # por TreatWarningsAsErrors). El comando no devuelve error al encontrar vulnerabilidades,
+      # así que se revisa su salida.
       - name: Vulnerable dependencies
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable-packages.txt

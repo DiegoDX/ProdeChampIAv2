@@ -138,6 +138,8 @@ En cada PR y en cada push a `main`, el job `backend` del CI ejecuta en este orde
 4. **Tests de arquitectura**: Domain no depende de Application, Infrastructure, Api ni EF Core; Application no depende de Infrastructure ni Api; los controladores no dependen de Infrastructure; ningún código de producción usa `DateTime.Now` ni `DateTime.UtcNow`.
 5. **Dependencias vulnerables**: `dotnet list package --vulnerable --include-transitive` no debe encontrar paquetes con vulnerabilidades conocidas.
 
+En la práctica, un paquete vulnerable corta el CI antes, en el restore: la auditoría de NuGet (que incluye las dependencias transitivas) emite una advertencia `NU190x` y `TreatWarningsAsErrors` la convierte en error. El paso 5 queda como respaldo. Consecuencia: si se publica una vulnerabilidad nueva en cualquier dependencia, `dotnet restore` y `dotnet build` fallan en local y en todos los PR hasta actualizar el paquete afectado.
+
 Para correrlas localmente:
 
 ```bash
