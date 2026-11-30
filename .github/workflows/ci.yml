@@ -44,10 +44,12 @@ jobs:
 
       # Respaldo: normalmente la auditoría de NuGet ya hace fallar el restore (NU190x es error
       # por TreatWarningsAsErrors). El comando no devuelve error al encontrar vulnerabilidades,
-      # así que se revisa su salida.
+      # así que se revisa su salida. --no-restore evita un segundo restore que fallaría sin
+      # listar los paquetes, y pipefail hace que un error del comando no se pierda en el tee.
       - name: Vulnerable dependencies
         run: |
-          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable-packages.txt
+          set -o pipefail
+          dotnet list package --vulnerable --include-transitive --no-restore 2>&1 | tee vulnerable-packages.txt
           if grep -q "has the following vulnerable packages" vulnerable-packages.txt; then
             echo "::error::Hay paquetes con vulnerabilidades conocidas"
             exit 1
