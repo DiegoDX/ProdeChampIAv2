@@ -15,3 +15,9 @@ Cómo leerlo: la regla vigente vive en el lugar indicado en "Dónde quedó" (`CL
 ---
 
 <!-- Las entradas nuevas van debajo de esta línea, la más reciente primero. -->
+
+### 2026-11-30 · PR #25 · Paso del CI que nunca fallaba
+- **Qué pasó:** el paso "Vulnerable dependencies" se dio por bueno sin probarlo con un paquete vulnerable. La primera revisión detectó que el README describía mal qué corta el CI (en realidad lo corta la auditoría de NuGet en el restore); la segunda, que el paso nunca fallaba: `dotnet list package` hacía su propio restore, que fallaba sin listar paquetes, y sin `pipefail` el `tee` ocultaba el error.
+- **Causa:** falta de regla. Solo se exigía probar con una violación los tests de arquitectura, no cada verificación nueva del CI.
+- **Regla:** cada verificación nueva del CI se comprueba haciéndola fallar con un caso real, ejecutando el paso tal como lo corre el CI, y el resultado se documenta en el PR.
+- **Dónde quedó:** `.claude/skills/implementar-issue/SKILL.md`, paso 7.
