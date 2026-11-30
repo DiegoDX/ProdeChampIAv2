@@ -357,7 +357,7 @@ public sealed class TournamentServiceTests
 
         Assert.True(result.Succeeded);
         Assert.Equal(MatchStatus.Scheduled, _repository.LastStatusFilter);
-        var first = result.Value!.First();
+        var first = result.Value![0];
         Assert.Equal("EQA", first.HomeTeam.Code);
         Assert.Equal("Equipo B", first.AwayTeam.Name);
         Assert.Equal("Group", first.Stage);
