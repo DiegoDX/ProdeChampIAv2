@@ -1,0 +1,40 @@
+using Microsoft.EntityFrameworkCore;
+using Prode.Application.Predictions;
+using Prode.Domain.Entities;
+
+namespace Prode.Infrastructure.Persistence.Repositories;
+
+public sealed class PredictionRepository(ProdeDbContext context) : IPredictionRepository
+{
+    // Consulta con seguimiento: el caso de uso modifica el pronóstico devuelto y luego llama a UpdateAsync.
+    public Task<Prediction?> GetAsync(int leagueId, int userId, int matchId, CancellationToken cancellationToken) =>
+        context.Predictions.SingleOrDefaultAsync(
+            p => p.LeagueId == leagueId && p.UserId == userId && p.MatchId == matchId, cancellationToken);
+
+    public async Task AddAsync(Prediction prediction, CancellationToken cancellationToken)
+    {
+        context.Predictions.Add(prediction);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task UpdateAsync(Prediction prediction, CancellationToken cancellationToken)
+    {
+        context.Predictions.Update(prediction);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Prediction>> ListByUserAsync(int leagueId, int userId, CancellationToken cancellationToken) =>
+        await context.Predictions
+            .AsNoTracking()
+            .Include(p => p.Match).ThenInclude(m => m.HomeTeam)
+            .Include(p => p.Match).ThenInclude(m => m.AwayTeam)
+            .Where(p => p.LeagueId == leagueId && p.UserId == userId)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Prediction>> ListByMatchAsync(int leagueId, int matchId, CancellationToken cancellationToken) =>
+        await context.Predictions
+            .AsNoTracking()
+            .Include(p => p.User)
+            .Where(p => p.LeagueId == leagueId && p.MatchId == matchId)
+            .ToListAsync(cancellationToken);
+}

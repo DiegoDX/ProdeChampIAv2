@@ -44,7 +44,10 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
             .ToListAsync(cancellationToken);
     }
 
-    // Stub del issue #8: se implementa junto con los casos de uso de pronósticos.
     public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        context.Matches
+            .AsNoTracking()
+            .Include(m => m.HomeTeam)
+            .Include(m => m.AwayTeam)
+            .SingleOrDefaultAsync(m => m.Id == matchId, cancellationToken);
 }
