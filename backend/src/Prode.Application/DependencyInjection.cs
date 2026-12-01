@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Prode.Application.Auth;
+using Prode.Application.Leagues;
 using Prode.Application.Tournaments;
 
 namespace Prode.Application;
@@ -11,6 +12,7 @@ public static class DependencyInjection
     {
         services.AddScoped<AuthService>();
         services.AddScoped<TournamentService>();
+        services.AddScoped<LeagueService>();
         return services;
     }
 }

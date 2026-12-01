@@ -395,6 +395,9 @@ public sealed class TournamentServiceTests
         public Task<bool> ExistsAsync(int tournamentId, CancellationToken cancellationToken) =>
             Task.FromResult(Tournaments.Any(t => t.Id == tournamentId));
 
+        public Task<Tournament?> GetByIdAsync(int tournamentId, CancellationToken cancellationToken) =>
+            Task.FromResult(Tournaments.SingleOrDefault(t => t.Id == tournamentId));
+
         public Task<IReadOnlyList<Match>> GetMatchesAsync(int tournamentId, MatchStatus? status, CancellationToken cancellationToken)
         {
             LastStatusFilter = status;

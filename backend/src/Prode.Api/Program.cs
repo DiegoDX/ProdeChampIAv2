@@ -50,5 +50,6 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
 
 app.MapAuthEndpoints();
 app.MapTournamentEndpoints();
+app.MapLeagueEndpoints();
 
 app.Run();

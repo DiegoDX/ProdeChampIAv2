@@ -16,6 +16,9 @@ public interface ITournamentRepository
 
     Task<bool> ExistsAsync(int tournamentId, CancellationToken cancellationToken);
 
+    // Torneo sin equipos ni partidos, o null si no existe.
+    Task<Tournament?> GetByIdAsync(int tournamentId, CancellationToken cancellationToken);
+
     // Partidos del torneo con sus equipos, ordenados por fecha; opcionalmente filtrados por estado.
     Task<IReadOnlyList<Match>> GetMatchesAsync(int tournamentId, MatchStatus? status, CancellationToken cancellationToken);
 }

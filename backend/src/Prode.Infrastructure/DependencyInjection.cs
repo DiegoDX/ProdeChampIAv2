@@ -3,8 +3,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Prode.Application.Auth;
+using Prode.Application.Leagues;
 using Prode.Application.Tournaments;
 using Prode.Infrastructure.Authentication;
+using Prode.Infrastructure.Leagues;
 using Prode.Infrastructure.Persistence;
 using Prode.Infrastructure.Persistence.Repositories;
 using IPasswordHasher = Prode.Application.Auth.IPasswordHasher;
@@ -37,6 +39,8 @@ public static class DependencyInjection
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITournamentRepository, TournamentRepository>();
+        services.AddScoped<ILeagueRepository, LeagueRepository>();
+        services.AddSingleton<IInviteCodeGenerator, InviteCodeGenerator>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton<ITokenGenerator, JwtTokenGenerator>();
 
