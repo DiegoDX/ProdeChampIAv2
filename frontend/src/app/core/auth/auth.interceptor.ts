@@ -38,10 +38,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 // El token solo viaja al API propio, nunca a otros dominios. Si apiUrl está vacío
-// (mismo origen), solo cuentan las URL relativas.
-function isApiRequest(url: string): boolean {
-  if (environment.apiUrl) {
-    return url === environment.apiUrl || url.startsWith(`${environment.apiUrl}/`);
+// (mismo origen), solo cuentan las URL relativas a este sitio: ni absolutas ("https://…")
+// ni relativas al protocolo ("//otro-host/…"), que apuntan a otro dominio.
+export function isApiRequest(url: string, apiUrl: string = environment.apiUrl): boolean {
+  if (apiUrl) {
+    return url === apiUrl || url.startsWith(`${apiUrl}/`);
   }
-  return !/^[a-z][a-z\d+.-]*:\/\//i.test(url);
+  return !url.startsWith('//') && !/^[a-z][a-z\d+.-]*:/i.test(url);
 }

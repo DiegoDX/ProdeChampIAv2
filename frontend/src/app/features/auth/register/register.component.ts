@@ -33,6 +33,11 @@ export class RegisterComponent {
     password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
   });
 
+  // Límites que muestran los mensajes de validación.
+  protected readonly displayNameMinLength = DISPLAY_NAME_MIN_LENGTH;
+  protected readonly displayNameMaxLength = DISPLAY_NAME_MAX_LENGTH;
+  protected readonly passwordMinLength = PASSWORD_MIN_LENGTH;
+
   readonly pending = signal(false);
   readonly serverError = signal<string | null>(null);
 

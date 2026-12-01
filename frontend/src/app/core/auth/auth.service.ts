@@ -61,8 +61,8 @@ export class AuthService {
     }
 
     try {
-      const user = JSON.parse(rawUser) as UserDto | null;
-      if (user && typeof user === 'object') {
+      const user: unknown = JSON.parse(rawUser);
+      if (isUser(user)) {
         return { token, user };
       }
     } catch {
@@ -77,4 +77,18 @@ export class AuthService {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
   }
+}
+
+// Un usuario guardado con otra forma (por ejemplo, de una versión anterior) no sirve.
+function isUser(value: unknown): value is UserDto {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate['id'] === 'number' &&
+    typeof candidate['email'] === 'string' &&
+    typeof candidate['displayName'] === 'string' &&
+    typeof candidate['isAdmin'] === 'boolean'
+  );
 }
