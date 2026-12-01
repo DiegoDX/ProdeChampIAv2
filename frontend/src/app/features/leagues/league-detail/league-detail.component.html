@@ -1,0 +1,108 @@
+<section class="page">
+  <a routerLink="/" class="back">← Mis ligas</a>
+
+  @if (loadError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (loading()) {
+    <p>Cargando la liga…</p>
+  } @else {
+    @if (league(); as l) {
+      <header class="league-header">
+        <h1>{{ l.name }}</h1>
+        <p class="meta">
+          {{ l.members.length }} {{ l.members.length === 1 ? 'miembro' : 'miembros' }} · Código:
+          <strong>{{ l.inviteCode }}</strong>
+        </p>
+      </header>
+    }
+
+    <nav class="tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'matches'"
+        [class.active]="activeTab() === 'matches'"
+        (click)="selectTab('matches')"
+      >
+        Partidos
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'ranking'"
+        [class.active]="activeTab() === 'ranking'"
+        (click)="selectTab('ranking')"
+      >
+        Ranking
+      </button>
+    </nav>
+
+    @if (activeTab() === 'matches') {
+      <h2>Próximos</h2>
+      @for (group of upcomingGroups(); track group.date) {
+        <h3 class="day">{{ formatGroupDate(group.date) }}</h3>
+        @for (item of group.items; track item.match.id) {
+          <ng-container *ngTemplateOutlet="matchCard; context: { $implicit: item }"></ng-container>
+        }
+      } @empty {
+        <p>No hay partidos próximos.</p>
+      }
+
+      <h2>Jugados</h2>
+      @for (group of playedGroups(); track group.date) {
+        <h3 class="day">{{ formatGroupDate(group.date) }}</h3>
+        @for (item of group.items; track item.match.id) {
+          <ng-container *ngTemplateOutlet="matchCard; context: { $implicit: item }"></ng-container>
+        }
+      } @empty {
+        <p>Todavía no se jugó ningún partido.</p>
+      }
+    } @else {
+      @if (rankingError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      } @else if (ranking(); as entries) {
+        <app-ranking-table [entries]="entries" [currentUserId]="currentUserId()" />
+      } @else {
+        <p>Cargando el ranking…</p>
+      }
+    }
+  }
+</section>
+
+<ng-template #matchCard let-item>
+  <app-match-prediction
+    [match]="item.match"
+    [prediction]="item.prediction"
+    [saving]="savingMatchId() === item.match.id"
+    [saved]="savedMatchId() === item.match.id"
+    (save)="savePrediction(item.match, $event)"
+    (viewPredictions)="showPredictions(item.match)"
+  />
+  @if (saveError(); as error) {
+    @if (error.matchId === item.match.id) {
+      <p class="error" role="alert">{{ error.message }}</p>
+    }
+  }
+  @if (predictionsError(); as error) {
+    @if (error.matchId === item.match.id) {
+      <p class="error" role="alert">{{ error.message }}</p>
+    }
+  }
+  @if (openPredictions(); as open) {
+    @if (open.matchId === item.match.id) {
+      <ul class="others">
+        @for (entry of open.entries; track entry.userId) {
+          <li>
+            <span>{{ entry.displayName }}</span>
+            <span>{{ entry.homeGoals }} - {{ entry.awayGoals }}</span>
+            @if (entry.points !== null) {
+              <span>{{ entry.points }} pts</span>
+            }
+          </li>
+        } @empty {
+          <li>Nadie pronosticó este partido.</li>
+        }
+      </ul>
+    }
+  }
+</ng-template>

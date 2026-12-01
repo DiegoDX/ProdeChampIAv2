@@ -20,6 +20,7 @@ Recibe el número del issue. Sigue estos pasos en orden.
    - Nunca borres, desactives ni debilites un test para que pase.
    - Si crees que el test está mal (no el código), no lo cambies por tu cuenta: explica en el PR por qué y espera la decisión del usuario.
    - Si después de 3 intentos sigue fallando, detente y explica el problema en lugar de seguir probando.
+   - Si el issue tiene criterios que se ven en pantalla (un flujo completo, un ancho de celular), verifícalos con la app corriendo en un navegador real. Antes de declarar que algo no se pudo verificar, comprueba qué hay disponible en la máquina (por ejemplo, LocalDB, Docker o Chrome); si de verdad no se puede, el PR lo dice y marca esos criterios como pendientes, sin afirmar resultados no comprobados.
    - Todo comportamiento que agregues y que no cubran los tests escritos antes (por ejemplo, un valor que cambia según el entorno o un componente nuevo) lleva sus propios tests en el mismo PR, y se comprueba que fallen si se quita ese comportamiento.
    - Cada verificación nueva del CI (paso, analizador o regla) se comprueba haciéndola fallar con un caso real, ejecutando el paso tal como lo corre el CI (mismo shell y flags), y el resultado se documenta en el PR.
 8. Haz commits pequeños con mensajes en inglés, en imperativo.

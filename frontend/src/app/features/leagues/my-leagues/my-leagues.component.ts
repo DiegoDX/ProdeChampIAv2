@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { httpErrorMessage } from '../../../shared/http-error-message';
 import { LeagueDto } from '../league.models';
@@ -8,6 +8,7 @@ import { LeagueService } from '../league.service';
 // Pantalla de inicio: las ligas del usuario y el botón para cerrar sesión.
 @Component({
   selector: 'app-my-leagues',
+  imports: [RouterLink],
   templateUrl: './my-leagues.component.html',
   styleUrl: './my-leagues.component.css',
 })

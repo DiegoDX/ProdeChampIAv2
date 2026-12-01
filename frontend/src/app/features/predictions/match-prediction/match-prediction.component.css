@@ -1,0 +1,101 @@
+.match {
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #dde1e7;
+  border-radius: 0.5rem;
+}
+
+.match.locked {
+  background: #f6f7f9;
+}
+
+.match-header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #5b6472;
+}
+
+.lock {
+  margin-left: auto;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.score {
+  display: grid;
+  grid-template-columns: 1fr 3rem auto 3rem 1fr;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.team {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.team.away {
+  text-align: right;
+}
+
+input {
+  width: 3rem;
+  padding: 0.4rem;
+  font-size: 1rem;
+  text-align: center;
+  border: 1px solid #b0b7c3;
+  border-radius: 0.375rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.saved {
+  color: #1f6f43;
+  font-size: 0.9rem;
+}
+
+button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button[type='submit'] {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: #1f6f43;
+  color: #fff;
+  cursor: pointer;
+}
+
+.link {
+  padding: 0;
+  margin-top: 0.5rem;
+  border: none;
+  background: none;
+  color: #1f6f43;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.result {
+  margin: 0.5rem 0 0;
+}
+
+.field-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.9rem;
+}

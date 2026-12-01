@@ -1,0 +1,76 @@
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.back {
+  color: #1f6f43;
+  text-decoration: none;
+}
+
+.league-header h1 {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.meta {
+  margin: 0;
+  color: #5b6472;
+}
+
+.tabs {
+  display: flex;
+  margin: 1rem 0;
+  border-bottom: 1px solid #dde1e7;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  border-bottom-color: #1f6f43;
+  font-weight: 600;
+}
+
+h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.day {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: #5b6472;
+}
+
+/* "martes, 1 de diciembre" → "Martes, 1 de diciembre": solo la primera letra en mayúscula. */
+.day::first-letter {
+  text-transform: uppercase;
+}
+
+.others {
+  margin: -0.25rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+  border: 1px solid #dde1e7;
+  border-radius: 0.5rem;
+  background: #f6f7f9;
+}
+
+.others li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+
+.error {
+  color: #b3261e;
+}

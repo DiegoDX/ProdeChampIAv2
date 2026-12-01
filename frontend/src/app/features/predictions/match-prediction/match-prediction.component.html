@@ -1,0 +1,70 @@
+<article class="match" [class.locked]="started()">
+  <header class="match-header">
+    <span class="time">{{ match().kickoffUtc | date: 'HH:mm' }}</span>
+    <span class="stage">{{ match().stage }}</span>
+    @if (started()) {
+      <span class="lock" role="img" aria-label="Pronóstico cerrado" title="Pronóstico cerrado"
+        >🔒</span
+      >
+    }
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="score">
+      <label class="team" for="home-{{ match().id }}">{{ match().homeTeam.name }}</label>
+      <input
+        id="home-{{ match().id }}"
+        name="homeGoals"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        max="20"
+        formControlName="homeGoals"
+      />
+      <span class="separator">-</span>
+      <input
+        id="away-{{ match().id }}"
+        name="awayGoals"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        max="20"
+        formControlName="awayGoals"
+        [attr.aria-label]="'Goles de ' + match().awayTeam.name"
+      />
+      <span class="team away">{{ match().awayTeam.name }}</span>
+    </div>
+
+    @for (message of validationMessages(); track message) {
+      <p class="field-error">{{ message }}</p>
+    }
+
+    @if (!started()) {
+      <div class="actions">
+        @if (saved() && !saving()) {
+          <span class="saved" role="status">Pronóstico guardado.</span>
+        }
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    }
+  </form>
+
+  @if (finished()) {
+    <p class="result">
+      Resultado: {{ match().homeGoals }} - {{ match().awayGoals }}
+      @if (prediction(); as p) {
+        @if (p.points !== null) {
+          · <strong>{{ p.points }} puntos</strong>
+        }
+      } @else {
+        · Sin pronóstico
+      }
+    </p>
+  }
+
+  @if (started()) {
+    <button type="button" class="link" (click)="viewPredictions.emit()">Ver pronósticos</button>
+  }
+</article>

@@ -1,0 +1,27 @@
+<section class="page">
+  <a routerLink="/" class="back">← Mis ligas</a>
+  <h1>Unirse a una liga</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="inviteCode">Código de invitación</label>
+    <input
+      id="inviteCode"
+      type="text"
+      formControlName="inviteCode"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+    />
+    @if (showRequired()) {
+      <p class="field-error">El código de invitación es obligatorio.</p>
+    }
+
+    @if (serverError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <button type="submit" [disabled]="pending()">
+      {{ pending() ? 'Uniéndote…' : 'Unirme' }}
+    </button>
+  </form>
+</section>

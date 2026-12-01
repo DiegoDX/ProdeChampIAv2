@@ -18,6 +18,7 @@ Aplica estas reglas a todo el código en `/frontend`, además de las de `CLAUDE.
 - Formularios reactivos, nunca formularios por plantilla.
 - Componentes de presentación sin llamadas HTTP: reciben datos por `input` y emiten eventos por `output`.
 - Usa signals para el estado local y del servicio cuando simplifique el código.
+- Lo que depende de la hora actual (por ejemplo, "el partido ya comenzó") se calcula con la signal `CurrentTime.now()`, no con `CLOCK.now()` dentro de un `computed`, que no se recalcula al pasar el tiempo. Las acciones (guardar, pedir datos) vuelven a mirar `CLOCK.now()` en ese momento.
 
 ## Servicios y datos
 - Toda llamada HTTP vive en un servicio de la feature, nunca en el componente.
@@ -28,9 +29,10 @@ Aplica estas reglas a todo el código en `/frontend`, además de las de `CLAUDE.
 ## Interfaz
 - Textos visibles en español; nombres de código en inglés.
 - Diseño adaptable a celular primero (375px de ancho como referencia).
-- Siempre mostrar estado de carga y mensajes de error en español.
+- Siempre mostrar estado de carga y mensajes de error en español, también en las acciones: mientras se guarda, el botón se deshabilita y lo indica, y al terminar bien se confirma.
 
 ## Pruebas
 - Cada servicio con pruebas usando `HttpClient` simulado.
 - Todo componente con lógica tiene su spec: validaciones, deshabilitar o resaltar, estados de carga, error y lista vacía, y acciones (navegar, cerrar sesión). Solo quedan sin spec los que únicamente alojan rutas o muestran texto fijo.
+- Para comprobar que una lista contiene una función u objeto, usa `includes(...)` con `toBe(true)` o `toEqual`: en Vitest, `expect(undefined).toContain(fn)` pasa.
 - Ejecutar `ng build` y `ng test --watch=false` antes de abrir el PR.

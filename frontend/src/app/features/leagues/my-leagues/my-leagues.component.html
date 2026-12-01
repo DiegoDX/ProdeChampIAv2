@@ -5,6 +5,10 @@
 
 <section class="leagues">
   <h1>Mis ligas</h1>
+  <nav class="actions">
+    <a routerLink="/leagues/new">Crear liga</a>
+    <a routerLink="/leagues/join">Unirme con un código</a>
+  </nav>
 
   @if (loading()) {
     <p>Cargando tus ligas…</p>
@@ -13,7 +17,9 @@
   } @else {
     @for (league of leagues(); track league.id) {
       <article class="league">
-        <h2>{{ league.name }}</h2>
+        <h2>
+          <a [routerLink]="['/leagues', league.id]">{{ league.name }}</a>
+        </h2>
         <p>
           {{ league.membersCount }} {{ league.membersCount === 1 ? 'miembro' : 'miembros' }} ·
           Código de invitación: <strong>{{ league.inviteCode }}</strong>
