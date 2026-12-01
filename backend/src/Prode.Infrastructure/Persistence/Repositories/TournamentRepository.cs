@@ -24,6 +24,10 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
     public Task<bool> ExistsAsync(int tournamentId, CancellationToken cancellationToken) =>
         context.Tournaments.AnyAsync(t => t.Id == tournamentId, cancellationToken);
 
+    // STUB (issue #7): sin implementar todavía.
+    public Task<Tournament?> GetByIdAsync(int tournamentId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
     public async Task<IReadOnlyList<Match>> GetMatchesAsync(int tournamentId, MatchStatus? status, CancellationToken cancellationToken)
     {
         var query = context.Matches
