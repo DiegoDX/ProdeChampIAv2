@@ -83,7 +83,7 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
             return TournamentResult.NotFound<IReadOnlyList<MatchDto>>(TournamentMessages.TournamentNotFound);
 
         var matches = await tournaments.GetMatchesAsync(tournamentId, statusFilter, cancellationToken);
-        return TournamentResult.Success<IReadOnlyList<MatchDto>>(matches.Select(ToDto).ToList());
+        return TournamentResult.Success<IReadOnlyList<MatchDto>>(matches.Select(MatchMapping.ToDto).ToList());
     }
 
     private static List<ValidTeam> ValidateTeams(IReadOnlyList<ImportTeamRequest?> teams, Dictionary<string, List<string>> errors)
@@ -230,18 +230,6 @@ public sealed partial class TournamentService(ITournamentRepository tournaments)
             errors[key] = list = [];
         list.Add(message);
     }
-
-    private static MatchDto ToDto(Match match) => new(
-        match.Id,
-        ToDto(match.HomeTeam),
-        ToDto(match.AwayTeam),
-        match.KickoffUtc,
-        match.Stage.ToString(),
-        match.Status.ToString(),
-        match.HomeGoals,
-        match.AwayGoals);
-
-    private static TeamDto ToDto(Team team) => new(team.Id, team.Name, team.Code);
 
     private sealed record ValidTeam(string Name, string Code);
 
