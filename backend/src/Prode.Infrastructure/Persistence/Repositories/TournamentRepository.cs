@@ -43,4 +43,11 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
             .ThenBy(m => m.Id)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
+        context.Matches
+            .AsNoTracking()
+            .Include(m => m.HomeTeam)
+            .Include(m => m.AwayTeam)
+            .SingleOrDefaultAsync(m => m.Id == matchId, cancellationToken);
 }

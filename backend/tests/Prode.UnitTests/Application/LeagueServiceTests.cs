@@ -457,6 +457,9 @@ public sealed class LeagueServiceTests
 
         public Task<IReadOnlyList<Match>> GetMatchesAsync(int tournamentId, MatchStatus? status, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     // Generador controlado: devuelve los códigos encolados en orden.

@@ -407,5 +407,8 @@ public sealed class TournamentServiceTests
                 .ToList();
             return Task.FromResult<IReadOnlyList<Match>>(matches);
         }
+
+        public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 }

@@ -21,4 +21,7 @@ public interface ITournamentRepository
 
     // Partidos del torneo con sus equipos, ordenados por fecha; opcionalmente filtrados por estado.
     Task<IReadOnlyList<Match>> GetMatchesAsync(int tournamentId, MatchStatus? status, CancellationToken cancellationToken);
+
+    // Partido con sus equipos, o null si no existe.
+    Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken);
 }
