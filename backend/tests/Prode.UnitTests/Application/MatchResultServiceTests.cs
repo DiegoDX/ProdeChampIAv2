@@ -4,12 +4,18 @@ using Prode.Application.Results;
 using Prode.Application.Tournaments;
 using Prode.Domain.Entities;
 using Prode.Domain.Enums;
+using Prode.Domain.Scoring;
 
 namespace Prode.UnitTests.Application;
 
-// Prueba la carga y corrección de resultados reales con repositorios en memoria y un reloj falso.
+// Prueba la carga y corrección de resultados reales (issue #9) con repositorios en memoria y un reloj falso.
 // Los repositorios devuelven copias (como una consulta sin seguimiento): un cambio solo queda guardado
 // si el caso de uso llama a SaveMatchResultAsync.
+//
+// Manejo del reloj: FakeTimeProvider no permite retroceder ("Cannot go back in time"). Por eso el reloj
+// arranca en ClockStart, anterior a todos los instantes que usan los tests, y cada test lo mueve solo
+// hacia adelante con MoveClockTo o Advance. xUnit crea una instancia de la clase por test, así que cada
+// test empieza con un reloj nuevo.
 public sealed class MatchResultServiceTests
 {
     private const int AnaId = 1;
@@ -21,15 +27,19 @@ public sealed class MatchResultServiceTests
     private const int MatchId = 1000;
     private const int OtherMatchId = 1001;
     private const int KnockoutMatchId = 1002;
+    private const int UnknownMatchId = 9999;
 
     private static readonly DateTime Kickoff = new(2026, 6, 15, 19, 0, 0, DateTimeKind.Utc);
     private static readonly DateTimeOffset AtKickoff = new(Kickoff);
     private static readonly DateTimeOffset OneSecondBeforeKickoff = AtKickoff.AddSeconds(-1);
     private static readonly DateTimeOffset AfterMatch = AtKickoff.AddHours(2);
 
+    // Anterior a todos los instantes de los tests: desde aquí el reloj solo avanza.
+    private static readonly DateTimeOffset ClockStart = AtKickoff.AddDays(-1);
+
     private readonly FakePredictionRepository _predictions = new();
     private readonly FakeTournamentRepository _tournaments;
-    private readonly FakeTimeProvider _time = new(AfterMatch);
+    private readonly FakeTimeProvider _time = new(ClockStart);
     private readonly MatchResultService _service;
 
     public MatchResultServiceTests()
@@ -59,9 +69,11 @@ public sealed class MatchResultServiceTests
         Status = MatchStatus.Scheduled
     };
 
-    private Prediction SeedPrediction(int leagueId, int userId, int matchId, int homeGoals, int awayGoals, int? points = null)
-    {
-        var prediction = new Prediction
+    // Mueve el reloj hacia adelante. Todos los instantes usados son posteriores a ClockStart.
+    private void MoveClockTo(DateTimeOffset instant) => _time.SetUtcNow(instant);
+
+    private void SeedPrediction(int leagueId, int userId, int matchId, int homeGoals, int awayGoals, int? points = null) =>
+        _predictions.Predictions.Add(new Prediction
         {
             Id = _predictions.Predictions.Count + 1,
             LeagueId = leagueId,
@@ -70,55 +82,59 @@ public sealed class MatchResultServiceTests
             HomeGoals = homeGoals,
             AwayGoals = awayGoals,
             Points = points,
-            CreatedAtUtc = Kickoff.AddDays(-1),
-            UpdatedAtUtc = Kickoff.AddDays(-1)
-        };
-        _predictions.Predictions.Add(prediction);
-        return prediction;
-    }
+            CreatedAtUtc = Kickoff.AddDays(-2),
+            UpdatedAtUtc = Kickoff.AddDays(-2)
+        });
 
     private Task<MatchResultOutcome<MatchDto>> SetResultAsync(int matchId, int? homeGoals, int? awayGoals) =>
         _service.SetResultAsync(matchId, new SetMatchResultRequest(homeGoals, awayGoals));
 
-    private Match StoredMatch(int matchId) => _tournaments.Matches.Single(m => m.Id == matchId);
+    private (MatchStatus Status, int? HomeGoals, int? AwayGoals) StoredMatch(int matchId)
+    {
+        var match = _tournaments.Matches.Single(m => m.Id == matchId);
+        return (match.Status, match.HomeGoals, match.AwayGoals);
+    }
 
     private int? StoredPoints(int leagueId, int userId, int matchId) =>
         _predictions.Predictions.Single(p => p.LeagueId == leagueId && p.UserId == userId && p.MatchId == matchId).Points;
 
-    // --- Cargar resultado: puntos de todos los pronósticos ---
+    // --- Cargar resultado: puntos de todos los pronósticos del partido ---
 
     [Fact]
     public async Task SetResult_AfterKickoff_ScoresAllPredictionsOfMatchInAllLeagues()
     {
         SeedPrediction(LeagueId, AnaId, MatchId, 2, 1);        // exacto
-        SeedPrediction(LeagueId, BetoId, MatchId, 1, 0);       // ganador
+        SeedPrediction(LeagueId, BetoId, MatchId, 1, 0);       // solo ganador
         SeedPrediction(LeagueId, CarlaId, MatchId, 0, 0);      // fallo
         SeedPrediction(OtherLeagueId, AnaId, MatchId, 1, 2);   // fallo
-        SeedPrediction(OtherLeagueId, BetoId, MatchId, 3, 1);  // ganador
+        SeedPrediction(OtherLeagueId, BetoId, MatchId, 3, 1);  // solo ganador
+        MoveClockTo(AfterMatch);
 
         var result = await SetResultAsync(MatchId, 2, 1);
 
         Assert.True(result.Succeeded);
-        Assert.Equal(5, StoredPoints(LeagueId, AnaId, MatchId));
-        Assert.Equal(3, StoredPoints(LeagueId, BetoId, MatchId));
+        Assert.Equal(ScoringRules.ExactScore, StoredPoints(LeagueId, AnaId, MatchId));
+        Assert.Equal(ScoringRules.CorrectOutcome, StoredPoints(LeagueId, BetoId, MatchId));
         Assert.Equal(0, StoredPoints(LeagueId, CarlaId, MatchId));
         Assert.Equal(0, StoredPoints(OtherLeagueId, AnaId, MatchId));
-        Assert.Equal(3, StoredPoints(OtherLeagueId, BetoId, MatchId));
+        Assert.Equal(ScoringRules.CorrectOutcome, StoredPoints(OtherLeagueId, BetoId, MatchId));
+        Assert.Equal(1, _tournaments.SaveCalls);
     }
 
     [Theory]
-    [InlineData(2, 1, 2, 1, 5)] // Resultado exacto
-    [InlineData(3, 0, 2, 1, 3)] // Solo ganador local
-    [InlineData(0, 2, 1, 3, 3)] // Solo ganador visitante
-    [InlineData(1, 1, 1, 1, 5)] // Empate exacto
-    [InlineData(0, 0, 2, 2, 3)] // Empate no exacto
-    [InlineData(1, 0, 0, 1, 0)] // Fallo
-    [InlineData(1, 1, 2, 1, 0)] // Pronosticó empate y no lo fue
-    [InlineData(2, 1, 1, 1, 0)] // Pronosticó ganador y fue empate
+    [InlineData(2, 1, 2, 1, ScoringRules.ExactScore)]     // Resultado exacto
+    [InlineData(3, 0, 2, 1, ScoringRules.CorrectOutcome)] // Solo ganador local
+    [InlineData(0, 2, 1, 3, ScoringRules.CorrectOutcome)] // Solo ganador visitante
+    [InlineData(1, 1, 1, 1, ScoringRules.ExactScore)]     // Empate exacto
+    [InlineData(0, 0, 2, 2, ScoringRules.CorrectOutcome)] // Empate no exacto
+    [InlineData(1, 0, 0, 1, 0)]                           // Fallo
+    [InlineData(1, 1, 2, 1, 0)]                           // Pronosticó empate y no lo fue
+    [InlineData(2, 1, 1, 1, 0)]                           // Pronosticó ganador y fue empate
     public async Task SetResult_Prediction_GetsPointsByScoringRules(
         int predictedHome, int predictedAway, int actualHome, int actualAway, int expectedPoints)
     {
         SeedPrediction(LeagueId, AnaId, MatchId, predictedHome, predictedAway);
+        MoveClockTo(AfterMatch);
 
         var result = await SetResultAsync(MatchId, actualHome, actualAway);
 
@@ -129,11 +145,12 @@ public sealed class MatchResultServiceTests
     [Fact]
     public async Task SetResult_AfterKickoff_MarksMatchFinishedWithGoalsAndReturnsIt()
     {
+        MoveClockTo(AfterMatch);
+
         var result = await SetResultAsync(MatchId, 3, 2);
 
         Assert.True(result.Succeeded);
-        var stored = StoredMatch(MatchId);
-        Assert.Equal((MatchStatus.Finished, 3, 2), (stored.Status, stored.HomeGoals, stored.AwayGoals));
+        Assert.Equal((MatchStatus.Finished, 3, 2), StoredMatch(MatchId));
         Assert.Equal(
             new MatchDto(MatchId, new TeamDto(1, "Atlántida", "ATL"), new TeamDto(2, "Borealia", "BOR"), Kickoff, "Group", "Finished", 3, 2),
             result.Value);
@@ -142,22 +159,24 @@ public sealed class MatchResultServiceTests
     [Fact]
     public async Task SetResult_MatchWithoutPredictions_MarksMatchFinished()
     {
+        MoveClockTo(AfterMatch);
+
         var result = await SetResultAsync(MatchId, 0, 0);
 
         Assert.True(result.Succeeded);
-        Assert.Equal((MatchStatus.Finished, 0, 0), (StoredMatch(MatchId).Status, StoredMatch(MatchId).HomeGoals, StoredMatch(MatchId).AwayGoals));
+        Assert.Equal((MatchStatus.Finished, 0, 0), StoredMatch(MatchId));
     }
 
     [Fact]
     public async Task SetResult_DoesNotTouchOtherMatchesOrTheirPredictions()
     {
         SeedPrediction(LeagueId, AnaId, OtherMatchId, 2, 1);
+        MoveClockTo(AfterMatch);
 
         await SetResultAsync(MatchId, 2, 1);
 
         Assert.Null(StoredPoints(LeagueId, AnaId, OtherMatchId));
-        var other = StoredMatch(OtherMatchId);
-        Assert.Equal((MatchStatus.Scheduled, (int?)null, (int?)null), (other.Status, other.HomeGoals, other.AwayGoals));
+        Assert.Equal((MatchStatus.Scheduled, (int?)null, (int?)null), StoredMatch(OtherMatchId));
     }
 
     // Solo se cargan los goles del final del tiempo reglamentario más la prórroga: en eliminatorias
@@ -168,13 +187,14 @@ public sealed class MatchResultServiceTests
         SeedPrediction(LeagueId, AnaId, KnockoutMatchId, 1, 1);
         SeedPrediction(LeagueId, BetoId, KnockoutMatchId, 0, 0);
         SeedPrediction(LeagueId, CarlaId, KnockoutMatchId, 2, 1);
+        MoveClockTo(AfterMatch);
 
         var result = await SetResultAsync(KnockoutMatchId, 1, 1);
 
         Assert.True(result.Succeeded);
-        Assert.Equal((MatchStatus.Finished, 1, 1), (StoredMatch(KnockoutMatchId).Status, StoredMatch(KnockoutMatchId).HomeGoals, StoredMatch(KnockoutMatchId).AwayGoals));
-        Assert.Equal(5, StoredPoints(LeagueId, AnaId, KnockoutMatchId));
-        Assert.Equal(3, StoredPoints(LeagueId, BetoId, KnockoutMatchId));
+        Assert.Equal((MatchStatus.Finished, 1, 1), StoredMatch(KnockoutMatchId));
+        Assert.Equal(ScoringRules.ExactScore, StoredPoints(LeagueId, AnaId, KnockoutMatchId));
+        Assert.Equal(ScoringRules.CorrectOutcome, StoredPoints(LeagueId, BetoId, KnockoutMatchId));
         Assert.Equal(0, StoredPoints(LeagueId, CarlaId, KnockoutMatchId));
     }
 
@@ -186,16 +206,17 @@ public sealed class MatchResultServiceTests
         SeedPrediction(LeagueId, AnaId, MatchId, 2, 1);
         SeedPrediction(LeagueId, BetoId, MatchId, 0, 0);
         SeedPrediction(OtherLeagueId, CarlaId, MatchId, 1, 1);
+        MoveClockTo(AfterMatch);
         await SetResultAsync(MatchId, 2, 1);
+        _time.Advance(TimeSpan.FromMinutes(30)); // la corrección llega después de la primera carga
 
         var result = await SetResultAsync(MatchId, 1, 1);
 
         Assert.True(result.Succeeded);
-        Assert.Equal(0, StoredPoints(LeagueId, AnaId, MatchId));        // antes 5
-        Assert.Equal(3, StoredPoints(LeagueId, BetoId, MatchId));       // antes 0
-        Assert.Equal(5, StoredPoints(OtherLeagueId, CarlaId, MatchId)); // antes 3
-        var stored = StoredMatch(MatchId);
-        Assert.Equal((MatchStatus.Finished, 1, 1), (stored.Status, stored.HomeGoals, stored.AwayGoals));
+        Assert.Equal(0, StoredPoints(LeagueId, AnaId, MatchId));                                   // antes 5
+        Assert.Equal(ScoringRules.CorrectOutcome, StoredPoints(LeagueId, BetoId, MatchId));        // antes 0
+        Assert.Equal(ScoringRules.ExactScore, StoredPoints(OtherLeagueId, CarlaId, MatchId));      // antes 3
+        Assert.Equal((MatchStatus.Finished, 1, 1), StoredMatch(MatchId));
     }
 
     [Fact]
@@ -203,24 +224,28 @@ public sealed class MatchResultServiceTests
     {
         SeedPrediction(LeagueId, AnaId, MatchId, 2, 1);
         SeedPrediction(LeagueId, BetoId, MatchId, 1, 0);
+        MoveClockTo(AfterMatch);
         await SetResultAsync(MatchId, 2, 1);
+        _time.Advance(TimeSpan.FromMinutes(30));
 
         var result = await SetResultAsync(MatchId, 2, 1);
 
         Assert.True(result.Succeeded);
-        Assert.Equal(5, StoredPoints(LeagueId, AnaId, MatchId));
-        Assert.Equal(3, StoredPoints(LeagueId, BetoId, MatchId));
-        Assert.Equal((2, 1), (StoredMatch(MatchId).HomeGoals, StoredMatch(MatchId).AwayGoals));
+        Assert.Equal(ScoringRules.ExactScore, StoredPoints(LeagueId, AnaId, MatchId));
+        Assert.Equal(ScoringRules.CorrectOutcome, StoredPoints(LeagueId, BetoId, MatchId));
+        Assert.Equal((MatchStatus.Finished, 2, 1), StoredMatch(MatchId));
     }
 
     // Los puntos guardados antes (por ejemplo, de una carga errónea) no se suman: se reemplazan.
     [Fact]
     public async Task SetResult_PredictionWithPreviousPoints_ReplacesThem()
     {
-        SeedPrediction(LeagueId, AnaId, MatchId, 0, 3, points: 5);
+        SeedPrediction(LeagueId, AnaId, MatchId, 0, 3, points: ScoringRules.ExactScore);
+        MoveClockTo(AfterMatch);
 
-        await SetResultAsync(MatchId, 2, 0);
+        var result = await SetResultAsync(MatchId, 2, 0);
 
+        Assert.True(result.Succeeded);
         Assert.Equal(0, StoredPoints(LeagueId, AnaId, MatchId));
     }
 
@@ -230,15 +255,15 @@ public sealed class MatchResultServiceTests
     public async Task SetResult_OneSecondBeforeKickoff_ReturnsConflictAndSavesNothing()
     {
         SeedPrediction(LeagueId, AnaId, MatchId, 2, 1);
-        _time.SetUtcNow(OneSecondBeforeKickoff);
+        MoveClockTo(OneSecondBeforeKickoff);
 
         var result = await SetResultAsync(MatchId, 2, 1);
 
         Assert.Equal(MatchResultError.Conflict, result.Error);
         Assert.Equal("El partido todavía no comenzó; no se puede cargar su resultado.", result.Message);
+        Assert.Null(result.Value);
         Assert.Null(StoredPoints(LeagueId, AnaId, MatchId));
-        var stored = StoredMatch(MatchId);
-        Assert.Equal((MatchStatus.Scheduled, (int?)null, (int?)null), (stored.Status, stored.HomeGoals, stored.AwayGoals));
+        Assert.Equal((MatchStatus.Scheduled, (int?)null, (int?)null), StoredMatch(MatchId));
         Assert.Equal(0, _tournaments.SaveCalls);
     }
 
@@ -246,28 +271,32 @@ public sealed class MatchResultServiceTests
     public async Task SetResult_AtExactKickoff_IsAccepted()
     {
         SeedPrediction(LeagueId, AnaId, MatchId, 2, 1);
-        _time.SetUtcNow(AtKickoff);
+        MoveClockTo(AtKickoff);
 
         var result = await SetResultAsync(MatchId, 2, 1);
 
         Assert.True(result.Succeeded);
         Assert.Equal(MatchStatus.Finished, StoredMatch(MatchId).Status);
-        Assert.Equal(5, StoredPoints(LeagueId, AnaId, MatchId));
+        Assert.Equal(ScoringRules.ExactScore, StoredPoints(LeagueId, AnaId, MatchId));
     }
 
-    // La comparación es por instante (UTC): la misma hora expresada con otro huso no cambia el resultado.
+    // La comparación es por instante (UTC): el reloj devuelve la hora con offset de Argentina (-03:00)
+    // y el resultado debe ser el mismo que con la hora en UTC.
     [Fact]
     public async Task SetResult_ClockWithNonUtcOffset_ComparesInstantInUtc()
     {
         var argentina = TimeSpan.FromHours(-3);
-        _time.SetUtcNow(OneSecondBeforeKickoff.ToOffset(argentina));
+
+        MoveClockTo(OneSecondBeforeKickoff.ToOffset(argentina));
         var before = await SetResultAsync(MatchId, 2, 1);
 
-        _time.SetUtcNow(AtKickoff.ToOffset(argentina));
+        MoveClockTo(AtKickoff.ToOffset(argentina));
         var atKickoff = await SetResultAsync(MatchId, 2, 1);
 
         Assert.Equal(MatchResultError.Conflict, before.Error);
+        Assert.Equal(MatchResultMessages.MatchNotStarted, before.Message);
         Assert.True(atKickoff.Succeeded);
+        Assert.Equal((MatchStatus.Finished, 2, 1), StoredMatch(MatchId));
     }
 
     // --- Validación de goles ---
@@ -280,6 +309,7 @@ public sealed class MatchResultServiceTests
     public async Task SetResult_NegativeGoals_ReturnsValidationErrorAndSavesNothing(int homeGoals, int awayGoals, string field)
     {
         SeedPrediction(LeagueId, AnaId, MatchId, 0, 0);
+        MoveClockTo(AfterMatch);
 
         var result = await SetResultAsync(MatchId, homeGoals, awayGoals);
 
@@ -295,6 +325,8 @@ public sealed class MatchResultServiceTests
     [InlineData(1, null, "awayGoals")]
     public async Task SetResult_MissingGoals_ReturnsValidationErrorAndSavesNothing(int? homeGoals, int? awayGoals, string field)
     {
+        MoveClockTo(AfterMatch);
+
         var result = await SetResultAsync(MatchId, homeGoals, awayGoals);
 
         Assert.Equal(MatchResultError.Validation, result.Error);
@@ -306,19 +338,25 @@ public sealed class MatchResultServiceTests
     [Fact]
     public async Task SetResult_BothGoalsInvalid_ReportsBothFields()
     {
+        MoveClockTo(AfterMatch);
+
         var result = await SetResultAsync(MatchId, null, -1);
 
         Assert.Equal(MatchResultError.Validation, result.Error);
         Assert.Equal([MatchResultMessages.GoalsRequired], result.ValidationErrors["homeGoals"]);
         Assert.Equal([MatchResultMessages.GoalsNegative], result.ValidationErrors["awayGoals"]);
+        Assert.Equal(0, _tournaments.SaveCalls);
     }
 
     [Fact]
     public async Task SetResult_ZeroGoals_IsAccepted()
     {
+        MoveClockTo(AfterMatch);
+
         var result = await SetResultAsync(MatchId, 0, 0);
 
         Assert.True(result.Succeeded);
+        Assert.Equal((MatchStatus.Finished, 0, 0), StoredMatch(MatchId));
     }
 
     // --- Partido inexistente ---
@@ -326,7 +364,9 @@ public sealed class MatchResultServiceTests
     [Fact]
     public async Task SetResult_UnknownMatch_ReturnsNotFoundAndSavesNothing()
     {
-        var result = await SetResultAsync(9999, 1, 0);
+        MoveClockTo(AfterMatch);
+
+        var result = await SetResultAsync(UnknownMatchId, 1, 0);
 
         Assert.Equal(MatchResultError.NotFound, result.Error);
         Assert.Equal(MatchResultMessages.MatchNotFound, result.Message);
