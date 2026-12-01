@@ -20,6 +20,7 @@ Recibe el número del issue. Sigue estos pasos en orden.
    - Nunca borres, desactives ni debilites un test para que pase.
    - Si crees que el test está mal (no el código), no lo cambies por tu cuenta: explica en el PR por qué y espera la decisión del usuario.
    - Si después de 3 intentos sigue fallando, detente y explica el problema en lugar de seguir probando.
+   - Todo comportamiento que agregues y que no cubran los tests escritos antes (por ejemplo, un valor que cambia según el entorno o un componente nuevo) lleva sus propios tests en el mismo PR, y se comprueba que fallen si se quita ese comportamiento.
    - Cada verificación nueva del CI (paso, analizador o regla) se comprueba haciéndola fallar con un caso real, ejecutando el paso tal como lo corre el CI (mismo shell y flags), y el resultado se documenta en el PR.
 8. Haz commits pequeños con mensajes en inglés, en imperativo.
 9. Sube la rama y abre el PR con `gh pr create`, usando la plantilla del repositorio. La descripción, en español, debe incluir `Closes #<n>`, qué se hizo, por qué se hizo así (decisiones y alternativas) y cómo probarlo.

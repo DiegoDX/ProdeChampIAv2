@@ -16,6 +16,12 @@ Cómo leerlo: la regla vigente vive en el lugar indicado en "Dónde quedó" (`CL
 
 <!-- Las entradas nuevas van debajo de esta línea, la más reciente primero. -->
 
+### 2026-12-01 · PR #29 · Comportamiento agregado al implementar sin sus tests
+- **Qué pasó:** la revisión marcó dos problemas importantes. El origen de CORS por defecto, que solo se permite en Development, no tenía tests: nada impedía abrir `localhost` en producción. Y el componente "Mis ligas", con estados de carga, error, lista vacía y logout, no tenía spec.
+- **Causa:** el ciclo escribe los tests antes de implementar, a partir del issue, así que no cubren las decisiones de la implementación. Ninguna regla pedía probar lo que se agrega después. La regla de Angular sobre componentes con lógica era ambigua: sus ejemplos (deshabilitar, resaltar, validar) no incluían estados ni acciones.
+- **Regla:** todo comportamiento que se agregue y que no cubran los tests escritos antes lleva sus propios tests en el mismo PR, y se comprueba que fallen si se quita; todo componente de Angular con estados o acciones tiene su spec.
+- **Dónde quedó:** `.claude/skills/implementar-issue/SKILL.md`, paso 7, y `.claude/skills/angular-convenciones/SKILL.md`, sección Pruebas (regla reescrita).
+
 ### 2026-11-30 · PR #28 · Tests en rojo por la preparación, no por el código faltante
 - **Qué pasó:** al implementar, 3 tests de `MatchResultServiceTests` seguían fallando con `ArgumentOutOfRangeException: Cannot go back in time`. Fallaban antes de llamar al servicio: el `FakeTimeProvider` se creaba después del partido y los tests lo retrocedían. El subagente de tests había informado que todos fallaban por `NotImplementedException`. El usuario decidió reescribirlos con un subagente nuevo.
 - **Causa:** falta de regla. El skill `escribir-tests` pedía que los tests compilaran y fallaran, pero no que se comprobara por qué fallaban.

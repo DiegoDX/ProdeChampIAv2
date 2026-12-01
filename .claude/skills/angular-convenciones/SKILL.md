@@ -32,5 +32,5 @@ Aplica estas reglas a todo el código en `/frontend`, además de las de `CLAUDE.
 
 ## Pruebas
 - Cada servicio con pruebas usando `HttpClient` simulado.
-- Componentes con lógica (deshabilitar, resaltar, validar) con al menos una prueba de esa lógica.
+- Todo componente con lógica tiene su spec: validaciones, deshabilitar o resaltar, estados de carga, error y lista vacía, y acciones (navegar, cerrar sesión). Solo quedan sin spec los que únicamente alojan rutas o muestran texto fijo.
 - Ejecutar `ng build` y `ng test --watch=false` antes de abrir el PR.
