@@ -1,11 +1,16 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { LeagueDto } from './league.models';
 
-// Stub: la lógica se implementa en el issue #10.
+// Acceso al API de ligas.
 @Injectable({ providedIn: 'root' })
 export class LeagueService {
+  private readonly http = inject(HttpClient);
+
+  // Ligas donde el usuario actual es miembro.
   getMyLeagues(): Observable<LeagueDto[]> {
-    throw new Error('Not implemented');
+    return this.http.get<LeagueDto[]>(`${environment.apiUrl}/leagues`);
   }
 }
