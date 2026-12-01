@@ -43,4 +43,8 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
             .ThenBy(m => m.Id)
             .ToListAsync(cancellationToken);
     }
+
+    // Stub del issue #8: se implementa junto con los casos de uso de pronósticos.
+    public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }
