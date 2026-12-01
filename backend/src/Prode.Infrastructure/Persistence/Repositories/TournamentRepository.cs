@@ -51,7 +51,23 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
             .Include(m => m.AwayTeam)
             .SingleOrDefaultAsync(m => m.Id == matchId, cancellationToken);
 
-    // Pendiente de implementar (issue #9).
-    public Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    // El partido y los pronósticos llegan sin seguimiento (desde consultas AsNoTracking): se adjuntan
+    // marcando solo las columnas que cambian, y un único SaveChanges guarda todo en la misma transacción.
+    public async Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken)
+    {
+        var matchEntry = context.Entry(match);
+        matchEntry.State = EntityState.Unchanged;
+        matchEntry.Property(m => m.HomeGoals).IsModified = true;
+        matchEntry.Property(m => m.AwayGoals).IsModified = true;
+        matchEntry.Property(m => m.Status).IsModified = true;
+
+        foreach (var prediction in predictions)
+        {
+            var predictionEntry = context.Entry(prediction);
+            predictionEntry.State = EntityState.Unchanged;
+            predictionEntry.Property(p => p.Points).IsModified = true;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
 }

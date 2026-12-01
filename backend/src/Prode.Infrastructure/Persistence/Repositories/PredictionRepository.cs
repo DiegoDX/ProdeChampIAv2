@@ -38,15 +38,22 @@ public sealed class PredictionRepository(ProdeDbContext context) : IPredictionRe
             .Where(p => p.LeagueId == leagueId && p.MatchId == matchId)
             .ToListAsync(cancellationToken);
 
-    // Pendiente de implementar (issue #9).
-    public Task<IReadOnlyList<Prediction>> ListAllByMatchAsync(int matchId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    // Pronósticos del partido en todas las ligas, sin seguimiento: el guardado lo hace SaveMatchResultAsync.
+    public async Task<IReadOnlyList<Prediction>> ListAllByMatchAsync(int matchId, CancellationToken cancellationToken) =>
+        await context.Predictions
+            .AsNoTracking()
+            .Where(p => p.MatchId == matchId)
+            .ToListAsync(cancellationToken);
 
-    // Pendiente de implementar (issue #9).
-    public Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+        await context.Predictions
+            .AsNoTracking()
+            .Where(p => p.LeagueId == leagueId)
+            .ToListAsync(cancellationToken);
 
-    // Pendiente de implementar (issue #9).
-    public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+        await context.SpecialPredictions
+            .AsNoTracking()
+            .Where(s => s.LeagueId == leagueId)
+            .ToListAsync(cancellationToken);
 }

@@ -2,6 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Prode.Application.Auth;
 using Prode.Application.Leagues;
 using Prode.Application.Predictions;
+using Prode.Application.Rankings;
+using Prode.Application.Results;
 using Prode.Application.Tournaments;
 
 namespace Prode.Application;
@@ -15,6 +17,8 @@ public static class DependencyInjection
         services.AddScoped<TournamentService>();
         services.AddScoped<LeagueService>();
         services.AddScoped<PredictionService>();
+        services.AddScoped<MatchResultService>();
+        services.AddScoped<RankingService>();
         return services;
     }
 }
