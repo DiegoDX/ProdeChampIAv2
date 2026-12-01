@@ -13,6 +13,33 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'leagues/new',
+    canActivate: [authGuard],
+    title: 'Crear liga · Prode',
+    loadComponent: () =>
+      import('./features/leagues/create-league/create-league.component').then(
+        (m) => m.CreateLeagueComponent,
+      ),
+  },
+  {
+    path: 'leagues/join',
+    canActivate: [authGuard],
+    title: 'Unirse a una liga · Prode',
+    loadComponent: () =>
+      import('./features/leagues/join-league/join-league.component').then(
+        (m) => m.JoinLeagueComponent,
+      ),
+  },
+  {
+    path: 'leagues/:id',
+    canActivate: [authGuard],
+    title: 'Liga · Prode',
+    loadComponent: () =>
+      import('./features/leagues/league-detail/league-detail.component').then(
+        (m) => m.LeagueDetailComponent,
+      ),
+  },
+  {
     path: 'login',
     title: 'Iniciar sesión · Prode',
     loadComponent: () =>
