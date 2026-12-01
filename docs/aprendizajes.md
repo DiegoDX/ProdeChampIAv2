@@ -16,6 +16,26 @@ Cómo leerlo: la regla vigente vive en el lugar indicado en "Dónde quedó" (`CL
 
 <!-- Las entradas nuevas van debajo de esta línea, la más reciente primero. -->
 
+### 2026-12-01 · PR #30 · Hora congelada, guardado sin estado y verificación no hecha
+- **Qué pasó:** la revisión marcó tres problemas importantes.
+  - El bloqueo del pronóstico se calculaba con un `computed` sobre `CLOCK.now()`, que no es reactivo. Con la pantalla abierta, un partido que empezaba seguía editable.
+  - Guardar un pronóstico no mostraba carga ni confirmación.
+  - El PR declaraba que no se podía verificar el flujo en un navegador porque "no hay SQL Server", sin haberlo comprobado (había LocalDB). Además afirmaba que no había desplazamiento a 375px sin haberlo medido.
+
+  Además, al comprobar los tests nuevos quitando el comportamiento, apareció que `expect(undefined).toContain(fn)` pasa en Vitest.
+- **Causa:**
+  - Faltaba una regla sobre el estado que depende de la hora en la interfaz.
+  - La regla de estado de carga era ambigua: se leía solo como carga de datos.
+  - Ninguna regla pedía verificar en un navegador los criterios visibles, ni comprobar qué hay disponible antes de dar algo por imposible.
+- **Regla:**
+  - Lo que depende de la hora se calcula con la signal `CurrentTime.now()`, y las acciones vuelven a mirar `CLOCK.now()`.
+  - El estado de carga incluye las acciones (botón deshabilitado y confirmación).
+  - Los criterios visibles se verifican en un navegador real, comprobando antes qué hay en la máquina. Nunca se afirma un resultado no comprobado.
+  - Para buscar funciones u objetos en una lista, se usa `includes(...)` y no `toContain`.
+- **Dónde quedó:**
+  - `.claude/skills/angular-convenciones/SKILL.md`: secciones Componentes, Interfaz y Pruebas.
+  - `.claude/skills/implementar-issue/SKILL.md`: paso 7.
+
 ### 2026-12-01 · PR #29 · Comportamiento agregado al implementar sin sus tests
 - **Qué pasó:** la revisión marcó dos problemas importantes. El origen de CORS por defecto, que solo se permite en Development, no tenía tests: nada impedía abrir `localhost` en producción. Y el componente "Mis ligas", con estados de carga, error, lista vacía y logout, no tenía spec.
 - **Causa:** el ciclo escribe los tests antes de implementar, a partir del issue, así que no cubren las decisiones de la implementación. Ninguna regla pedía probar lo que se agrega después. La regla de Angular sobre componentes con lógica era ambigua: sus ejemplos (deshabilitar, resaltar, validar) no incluían estados ni acciones.
