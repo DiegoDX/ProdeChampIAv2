@@ -73,6 +73,8 @@
   <app-match-prediction
     [match]="item.match"
     [prediction]="item.prediction"
+    [saving]="savingMatchId() === item.match.id"
+    [saved]="savedMatchId() === item.match.id"
     (save)="savePrediction(item.match, $event)"
     (viewPredictions)="showPredictions(item.match)"
   />

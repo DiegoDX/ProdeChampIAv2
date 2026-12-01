@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CLOCK } from '../../../core/clock/clock';
+import { CurrentTime } from '../../../core/clock/current-time';
 import { MatchDto } from '../../../core/tournaments/tournament.models';
 import { TournamentService } from '../../../core/tournaments/tournament.service';
 import { httpErrorMessage } from '../../../shared/http-error-message';
@@ -57,6 +58,7 @@ export class LeagueDetailComponent implements OnInit {
   private readonly tournamentService = inject(TournamentService);
   private readonly predictionService = inject(PredictionService);
   private readonly clock = inject(CLOCK);
+  private readonly currentTime = inject(CurrentTime);
   private readonly auth = inject(AuthService);
 
   readonly id = input.required<number, unknown>({ transform: numberAttribute });
@@ -81,6 +83,9 @@ export class LeagueDetailComponent implements OnInit {
   readonly openPredictions = signal<OpenMatchPredictions | null>(null);
   protected readonly predictionsError = signal<MatchMessage | null>(null);
   protected readonly saveError = signal<MatchMessage | null>(null);
+  // Partido cuyo pronóstico se está guardando, y el último que se guardó bien.
+  protected readonly savingMatchId = signal<number | null>(null);
+  protected readonly savedMatchId = signal<number | null>(null);
 
   private readonly items = computed<MatchItem[]>(() => {
     const predictions = this.myPredictions() ?? new Map<number, MyPredictionDto>();
@@ -94,7 +99,7 @@ export class LeagueDetailComponent implements OnInit {
   readonly upcomingGroups = computed<MatchDayGroup[]>(() =>
     groupByLocalDate(
       this.items()
-        .filter((item) => !this.hasStarted(item.match))
+        .filter((item) => !hasStarted(item.match, this.currentTime.now()))
         .sort((a, b) => kickoff(a) - kickoff(b)),
     ),
   );
@@ -103,7 +108,7 @@ export class LeagueDetailComponent implements OnInit {
   readonly playedGroups = computed<MatchDayGroup[]>(() =>
     groupByLocalDate(
       this.items()
-        .filter((item) => this.hasStarted(item.match))
+        .filter((item) => hasStarted(item.match, this.currentTime.now()))
         .sort((a, b) => kickoff(b) - kickoff(a)),
     ),
   );
@@ -146,8 +151,12 @@ export class LeagueDetailComponent implements OnInit {
 
   savePrediction(match: MatchDto, request: UpsertPredictionRequest): void {
     this.saveError.set(null);
+    this.savedMatchId.set(null);
+    this.savingMatchId.set(match.id);
     this.predictionService.savePrediction(this.id(), match.id, request).subscribe({
       next: (saved) => {
+        this.savingMatchId.set(null);
+        this.savedMatchId.set(match.id);
         const predictions = new Map(this.myPredictions() ?? []);
         predictions.set(match.id, {
           id: saved.id,
@@ -158,16 +167,22 @@ export class LeagueDetailComponent implements OnInit {
         });
         this.myPredictions.set(predictions);
       },
-      error: (error: unknown) =>
-        this.saveError.set({ matchId: match.id, message: httpErrorMessage(error) }),
+      error: (error: unknown) => {
+        this.savingMatchId.set(null);
+        this.saveError.set({ matchId: match.id, message: httpErrorMessage(error) });
+        // Si el partido empezó mientras la pantalla estaba abierta (409), se bloquea ya.
+        this.currentTime.refresh();
+      },
     });
   }
 
   // Los pronósticos de los demás se ven recién cuando el partido comenzó: antes ni se piden.
   showPredictions(match: MatchDto): void {
-    if (!this.hasStarted(match)) {
+    // Se mira la hora en este instante, no la última que refrescó la pantalla.
+    if (!hasStarted(match, this.clock.now())) {
       return;
     }
+    this.currentTime.refresh();
 
     this.openPredictions.set(null);
     this.predictionsError.set(null);
@@ -186,11 +201,11 @@ export class LeagueDetailComponent implements OnInit {
       month: 'long',
     }).format(new Date(year, month - 1, day));
   }
+}
 
-  // Comparación de instantes (UTC): desde el instante exacto del inicio el partido cuenta como comenzado.
-  private hasStarted(match: MatchDto): boolean {
-    return this.clock.now().getTime() >= Date.parse(match.kickoffUtc);
-  }
+// Comparación de instantes (UTC): desde el instante exacto del inicio el partido cuenta como comenzado.
+function hasStarted(match: MatchDto, now: Date): boolean {
+  return now.getTime() >= Date.parse(match.kickoffUtc);
 }
 
 function kickoff(item: MatchItem): number {

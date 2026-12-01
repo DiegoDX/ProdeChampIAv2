@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CLOCK } from '../../../core/clock/clock';
+import { CurrentTime } from '../../../core/clock/current-time';
 import { MatchDto } from '../../../core/tournaments/tournament.models';
 import { MyPredictionDto, UpsertPredictionRequest } from '../prediction.models';
 
@@ -19,9 +20,13 @@ export const MAX_GOALS = 20;
 })
 export class MatchPredictionComponent {
   private readonly clock = inject(CLOCK);
+  private readonly currentTime = inject(CurrentTime);
 
   readonly match = input.required<MatchDto>();
   readonly prediction = input<MyPredictionDto | null>(null);
+  // Estado del guardado, que maneja quien llama al API: mientras se guarda y cuando terminó bien.
+  readonly saving = input(false);
+  readonly saved = input(false);
 
   readonly save = output<UpsertPredictionRequest>();
   readonly viewPredictions = output<void>();
@@ -32,10 +37,9 @@ export class MatchPredictionComponent {
   });
 
   // El pronóstico se cierra al comenzar el partido: desde el instante exacto del inicio.
-  // getTime() compara instantes, así que no depende de la zona horaria.
-  readonly started = computed(
-    () => this.clock.now().getTime() >= Date.parse(this.match().kickoffUtc),
-  );
+  // getTime() compara instantes, así que no depende de la zona horaria. Usa la hora reactiva
+  // para que la tarjeta se bloquee sola si la pantalla queda abierta cuando empieza el partido.
+  readonly started = computed(() => hasStarted(this.match(), this.currentTime.now()));
   readonly finished = computed(() => this.match().status === 'Finished');
 
   protected readonly submitted = signal(false);
@@ -57,7 +61,12 @@ export class MatchPredictionComponent {
   }
 
   submit(): void {
-    if (this.started()) {
+    // Se mira la hora en este instante, no la última que refrescó la pantalla.
+    if (hasStarted(this.match(), this.clock.now())) {
+      this.currentTime.refresh();
+      return;
+    }
+    if (this.saving()) {
       return;
     }
     this.submitted.set(true);
@@ -85,6 +94,10 @@ export class MatchPredictionComponent {
     const messages = [this.goalsError('homeGoals'), this.goalsError('awayGoals')];
     return [...new Set(messages.filter((m): m is string => m !== null))];
   }
+}
+
+function hasStarted(match: MatchDto, now: Date): boolean {
+  return now.getTime() >= Date.parse(match.kickoffUtc);
 }
 
 function goalValidators() {

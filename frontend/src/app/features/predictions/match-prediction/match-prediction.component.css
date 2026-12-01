@@ -53,8 +53,24 @@ input {
   border-radius: 0.375rem;
 }
 
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.saved {
+  color: #1f6f43;
+  font-size: 0.9rem;
+}
+
+button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 button[type='submit'] {
-  align-self: flex-end;
   padding: 0.5rem 1rem;
   font-size: 1rem;
   border: none;
