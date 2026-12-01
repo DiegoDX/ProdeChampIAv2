@@ -528,6 +528,9 @@ public sealed class PredictionServiceTests
         public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
             Task.FromResult(Matches.SingleOrDefault(m => m.Id == matchId));
 
+        public Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<IReadOnlyList<Match>> GetMatchesAsync(int tournamentId, MatchStatus? status, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Match>>(Matches
                 .Where(m => m.TournamentId == tournamentId && (status is null || m.Status == status))
@@ -584,6 +587,15 @@ public sealed class PredictionServiceTests
                 .Where(p => p.LeagueId == leagueId && p.MatchId == matchId)
                 .Select(Load)
                 .ToList());
+
+        public Task<IReadOnlyList<Prediction>> ListAllByMatchAsync(int matchId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
 
         private Prediction Load(Prediction prediction)
         {

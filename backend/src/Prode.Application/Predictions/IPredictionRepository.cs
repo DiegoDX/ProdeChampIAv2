@@ -18,4 +18,13 @@ public interface IPredictionRepository
 
     // Pronósticos de todos los miembros de la liga para el partido, con el usuario de cada uno.
     Task<IReadOnlyList<Prediction>> ListByMatchAsync(int leagueId, int matchId, CancellationToken cancellationToken);
+
+    // Pronósticos del partido en todas las ligas (para calcular sus puntos al cargar el resultado).
+    Task<IReadOnlyList<Prediction>> ListAllByMatchAsync(int matchId, CancellationToken cancellationToken);
+
+    // Pronósticos de partidos de todos los miembros de la liga (para el ranking).
+    Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken);
+
+    // Pronósticos de campeón y goleador de todos los miembros de la liga (para el ranking).
+    Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken);
 }

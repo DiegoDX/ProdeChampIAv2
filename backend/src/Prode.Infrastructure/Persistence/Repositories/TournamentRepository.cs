@@ -50,4 +50,8 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
             .Include(m => m.HomeTeam)
             .Include(m => m.AwayTeam)
             .SingleOrDefaultAsync(m => m.Id == matchId, cancellationToken);
+
+    // Pendiente de implementar (issue #9).
+    public Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

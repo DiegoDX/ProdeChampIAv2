@@ -37,4 +37,16 @@ public sealed class PredictionRepository(ProdeDbContext context) : IPredictionRe
             .Include(p => p.User)
             .Where(p => p.LeagueId == leagueId && p.MatchId == matchId)
             .ToListAsync(cancellationToken);
+
+    // Pendiente de implementar (issue #9).
+    public Task<IReadOnlyList<Prediction>> ListAllByMatchAsync(int matchId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #9).
+    public Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #9).
+    public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }
