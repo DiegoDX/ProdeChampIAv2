@@ -22,21 +22,21 @@ export class LeagueService {
 
   // Crea una liga; el usuario actual queda como dueño y miembro.
   createLeague(request: CreateLeagueRequest): Observable<LeagueDto> {
-    throw new Error('Not implemented');
+    return this.http.post<LeagueDto>(`${environment.apiUrl}/leagues`, request);
   }
 
   // Une al usuario actual a la liga del código de invitación.
   joinLeague(request: JoinLeagueRequest): Observable<LeagueDto> {
-    throw new Error('Not implemented');
+    return this.http.post<LeagueDto>(`${environment.apiUrl}/leagues/join`, request);
   }
 
   // Detalle de una liga con sus miembros.
   getLeague(id: number): Observable<LeagueDetailDto> {
-    throw new Error('Not implemented');
+    return this.http.get<LeagueDetailDto>(`${environment.apiUrl}/leagues/${id}`);
   }
 
   // Ranking de la liga, ya ordenado y con las posiciones calculadas por el backend.
   getRanking(id: number): Observable<RankingEntryDto[]> {
-    throw new Error('Not implemented');
+    return this.http.get<RankingEntryDto[]>(`${environment.apiUrl}/leagues/${id}/ranking`);
   }
 }

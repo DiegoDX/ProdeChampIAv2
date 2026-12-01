@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { MatchDto, TournamentDto } from './tournament.models';
 
 // Acceso al API de torneos (compartido por ligas y pronósticos).
@@ -10,11 +11,11 @@ export class TournamentService {
 
   // Torneos disponibles.
   getTournaments(): Observable<TournamentDto[]> {
-    throw new Error('Not implemented');
+    return this.http.get<TournamentDto[]>(`${environment.apiUrl}/tournaments`);
   }
 
   // Partidos de un torneo, sin filtrar por estado.
   getMatches(tournamentId: number): Observable<MatchDto[]> {
-    throw new Error('Not implemented');
+    return this.http.get<MatchDto[]>(`${environment.apiUrl}/tournaments/${tournamentId}/matches`);
   }
 }

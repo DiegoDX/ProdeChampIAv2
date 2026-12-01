@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import {
   MatchPredictionDto,
   MyPredictionDto,
@@ -19,16 +20,23 @@ export class PredictionService {
     matchId: number,
     request: UpsertPredictionRequest,
   ): Observable<PredictionDto> {
-    throw new Error('Not implemented');
+    return this.http.put<PredictionDto>(
+      `${environment.apiUrl}/leagues/${leagueId}/matches/${matchId}/prediction`,
+      request,
+    );
   }
 
   // Pronósticos del usuario actual en la liga.
   getMyPredictions(leagueId: number): Observable<MyPredictionDto[]> {
-    throw new Error('Not implemented');
+    return this.http.get<MyPredictionDto[]>(
+      `${environment.apiUrl}/leagues/${leagueId}/predictions/me`,
+    );
   }
 
   // Pronósticos de todos los miembros para un partido que ya comenzó.
   getMatchPredictions(leagueId: number, matchId: number): Observable<MatchPredictionDto[]> {
-    throw new Error('Not implemented');
+    return this.http.get<MatchPredictionDto[]>(
+      `${environment.apiUrl}/leagues/${leagueId}/matches/${matchId}/predictions`,
+    );
   }
 }
