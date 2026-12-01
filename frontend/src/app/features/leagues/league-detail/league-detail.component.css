@@ -48,7 +48,11 @@ h2 {
   margin: 0.75rem 0 0.5rem;
   font-size: 0.95rem;
   color: #5b6472;
-  text-transform: capitalize;
+}
+
+/* "martes, 1 de diciembre" → "Martes, 1 de diciembre": solo la primera letra en mayúscula. */
+.day::first-letter {
+  text-transform: uppercase;
 }
 
 .others {
