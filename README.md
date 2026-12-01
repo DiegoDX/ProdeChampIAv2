@@ -155,4 +155,23 @@ dotnet list package --vulnerable --include-transitive --no-restore
 Si una regla del analizador no tiene sentido para el proyecto, se desactiva en `backend/.editorconfig` con un comentario que explique por qué; nunca con `#pragma` en el código.
 
 ### Ejecutar el frontend
-Pendiente: se completa con el issue del esqueleto de Angular.
+
+**Requisitos**
+- [Node.js](https://nodejs.org/) 22.22.3 o posterior dentro de la 22, 24.15.0 o posterior dentro de la 24, o 26 en adelante (lo exige Angular 22). El CI usa Node 26.
+- El backend corriendo (ver arriba). En desarrollo la API permite CORS desde `http://localhost:4200`; para otros orígenes se configura la lista `Cors:AllowedOrigins`.
+
+**Configuración**
+- La URL de la API está en `frontend/src/environments/environment.development.ts` (`apiUrl`, por defecto `http://localhost:5231`, el perfil `http` de `launchSettings.json`). Para producción, en `environment.ts`; vacío significa el mismo origen que el frontend.
+
+**Comandos** (desde la carpeta `frontend`)
+```bash
+npm ci                     # instala las dependencias fijadas en package-lock.json
+npm start                  # servidor de desarrollo en http://localhost:4200
+npm run build              # compilación de producción en dist/frontend
+npm test -- --watch=false  # tests (Vitest), una sola pasada
+```
+
+**Qué hay**
+- Registro, inicio de sesión y cierre de sesión. El token se guarda en `localStorage` y se envía en cada petición al API.
+- "Mis ligas" como pantalla de inicio, protegida: sin sesión redirige al login, y si la API responde 401 (token vencido) se cierra la sesión y vuelve al login.
+- Estructura: `src/app/core` (sesión, guard e interceptor), `src/app/features/<funcionalidad>` y `src/app/shared`. Las convenciones están en el skill `angular-convenciones`.

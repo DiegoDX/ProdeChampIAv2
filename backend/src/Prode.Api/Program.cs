@@ -28,6 +28,17 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         bearer.TokenValidationParameters = JwtTokenGenerator.CreateValidationParameters(jwt.Value);
     });
 
+// CORS para el frontend de Angular: orígenes permitidos en "Cors:AllowedOrigins".
+// En desarrollo, si no se configura nada, se permite el servidor de `ng serve`.
+var allowedOrigins = builder.Configuration.GetSection(CorsSettings.AllowedOriginsKey).Get<string[]>() ?? [];
+if (allowedOrigins.Length == 0 && builder.Environment.IsDevelopment())
+    allowedOrigins = [CorsSettings.DevelopmentFrontendOrigin];
+
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AuthorizationPolicies.AdminOnly, policy => policy.RequireRole(Roles.Admin));
 
@@ -41,6 +52,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 

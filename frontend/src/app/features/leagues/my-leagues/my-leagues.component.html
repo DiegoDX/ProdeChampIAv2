@@ -1,0 +1,26 @@
+<header class="top-bar">
+  <span>Hola, {{ currentUser()?.displayName }}</span>
+  <button type="button" class="link" (click)="logout()">Cerrar sesión</button>
+</header>
+
+<section class="leagues">
+  <h1>Mis ligas</h1>
+
+  @if (loading()) {
+    <p>Cargando tus ligas…</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else {
+    @for (league of leagues(); track league.id) {
+      <article class="league">
+        <h2>{{ league.name }}</h2>
+        <p>
+          {{ league.membersCount }} {{ league.membersCount === 1 ? 'miembro' : 'miembros' }} ·
+          Código de invitación: <strong>{{ league.inviteCode }}</strong>
+        </p>
+      </article>
+    } @empty {
+      <p>Todavía no participas en ninguna liga.</p>
+    }
+  }
+</section>

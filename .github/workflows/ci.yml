@@ -54,3 +54,29 @@ jobs:
             echo "::error::Hay paquetes con vulnerabilidades conocidas"
             exit 1
           fi
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      # Angular 22 requiere Node ^22.22.3, ^24.15.0 o >=26; se usa la misma versión mayor que en desarrollo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Instala exactamente lo que fija package-lock.json
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Vitest con jsdom: no necesita navegador
+      - name: Tests
+        run: npm test -- --watch=false
