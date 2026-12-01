@@ -1,0 +1,60 @@
+<section class="page">
+  <a routerLink="/" class="back">← Mis ligas</a>
+  <h1>Crear liga</h1>
+
+  @if (createdLeague(); as league) {
+    <div class="created">
+      <p>
+        Liga <strong>{{ league.name }}</strong> creada. Comparte este código con tus amigos:
+      </p>
+      <p class="code">{{ league.inviteCode }}</p>
+      <button type="button" (click)="copyInviteCode()">Copiar</button>
+      @if (copyStatus() === 'copied') {
+        <p class="info" role="status">Código copiado.</p>
+      } @else if (copyStatus() === 'failed') {
+        <p class="form-error" role="alert">No se pudo copiar el código.</p>
+      }
+      <a [routerLink]="['/leagues', league.id]" class="primary-link">Ir a la liga</a>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="name">Nombre de la liga</label>
+      <input id="name" type="text" formControlName="name" autocomplete="off" />
+      @if (showError('name', 'required')) {
+        <p class="field-error">El nombre de la liga es obligatorio.</p>
+      } @else if (showError('name', 'length')) {
+        <p class="field-error">
+          El nombre de la liga debe tener entre {{ nameMinLength }} y {{ nameMaxLength }}
+          caracteres.
+        </p>
+      }
+
+      <label for="tournament">Torneo</label>
+      @if (loadingTournaments()) {
+        <p>Cargando torneos…</p>
+      } @else if (tournamentsError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      } @else if (availableTournaments().length === 0) {
+        <p>No hay torneos disponibles.</p>
+      } @else {
+        <select id="tournament" formControlName="tournamentId">
+          <option [ngValue]="null" disabled>Elige un torneo</option>
+          @for (tournament of availableTournaments(); track tournament.id) {
+            <option [ngValue]="tournament.id">{{ tournament.name }}</option>
+          }
+        </select>
+      }
+      @if (showError('tournamentId', 'required')) {
+        <p class="field-error">El torneo es obligatorio.</p>
+      }
+
+      @if (serverError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" [disabled]="pending()">
+        {{ pending() ? 'Creando…' : 'Crear liga' }}
+      </button>
+    </form>
+  }
+</section>
