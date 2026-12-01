@@ -24,4 +24,7 @@ public interface ITournamentRepository
 
     // Partido con sus equipos, o null si no existe.
     Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken);
+
+    // Guarda el resultado del partido y los puntos de sus pronósticos en una sola operación: se guarda todo o nada.
+    Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken);
 }

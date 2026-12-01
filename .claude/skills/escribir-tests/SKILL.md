@@ -17,4 +17,5 @@ Recibe el número del issue.
    - Un comentario breve en español solo cuando el porqué del caso no sea obvio.
    - Frontend: las pruebas del framework de Angular configurado en el proyecto.
 4. Los tests deben compilar. Que fallen porque el código todavía no existe es lo esperado en este paso.
+   - Comprueba en la salida de `dotnet test` el motivo de cada test que falla: debe ser el código que falta (`NotImplementedException`, una ruta inexistente). Si alguno falla en la preparación (una excepción de un doble de prueba o del `FakeTimeProvider`, que no permite retroceder), corrige el test antes de entregarlo.
 5. Entrega una lista de los tests creados, agrupados por regla, indicando cuáles cubren cada criterio del issue.

@@ -52,5 +52,6 @@ app.MapAuthEndpoints();
 app.MapTournamentEndpoints();
 app.MapLeagueEndpoints();
 app.MapPredictionEndpoints();
+app.MapMatchResultEndpoints();
 
 app.Run();

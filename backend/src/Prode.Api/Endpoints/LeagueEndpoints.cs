@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Prode.Application.Leagues;
+using Prode.Application.Rankings;
 
 namespace Prode.Api.Endpoints;
 
@@ -63,6 +64,19 @@ public static class LeagueEndpoints
             })
             .WithName("GetLeague")
             .Produces<LeagueDetailDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapGet("/{id:int}/ranking", async (int id, ClaimsPrincipal principal, RankingService service, CancellationToken ct) =>
+            {
+                if (!TryGetUserId(principal, out var userId))
+                    return Results.Unauthorized();
+
+                var result = await service.GetAsync(userId, id, ct);
+                return result.Succeeded ? Results.Ok(result.Value) : ToErrorResult(result);
+            })
+            .WithName("GetLeagueRanking")
+            .Produces<IReadOnlyList<RankingEntryDto>>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .Produces(StatusCodes.Status401Unauthorized);
 

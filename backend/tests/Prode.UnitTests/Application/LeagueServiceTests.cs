@@ -460,6 +460,9 @@ public sealed class LeagueServiceTests
 
         public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     // Generador controlado: devuelve los códigos encolados en orden.
