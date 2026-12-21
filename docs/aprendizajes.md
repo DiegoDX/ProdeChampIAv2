@@ -16,6 +16,14 @@ Cómo leerlo: la regla vigente vive en el lugar indicado en "Dónde quedó" (`CL
 
 <!-- Las entradas nuevas van debajo de esta línea, la más reciente primero. -->
 
+### 2026-12-21 · PR #38 · Valor de un enum del API mostrado en inglés
+- **Qué pasó:** la revisión detectó que la tarjeta de resultados mostraba la fase del partido como llega del API ("Group", "Knockout"). Se veía en las capturas de la verificación en Chrome y no se advirtió. La tarjeta de pronósticos ya tenía el mismo defecto.
+- **Causa:** la regla de textos en español no mencionaba los valores que vienen del API. Los tests no podían detectarlo: usaban `stage: 'Grupo A'`, un valor que el API nunca devuelve.
+- **Regla:**
+  - Los valores de enums del API se traducen con un pipe de `shared/` antes de mostrarlos.
+  - Los datos simulados de los tests usan valores que el API devuelve de verdad.
+- **Dónde quedó:** `.claude/skills/angular-convenciones/SKILL.md`, secciones Interfaz y Pruebas.
+
 ### 2026-12-01 · PR #30 · Hora congelada, guardado sin estado y verificación no hecha
 - **Qué pasó:** la revisión marcó tres problemas importantes.
   - El bloqueo del pronóstico se calculaba con un `computed` sobre `CLOCK.now()`, que no es reactivo. Con la pantalla abierta, un partido que empezaba seguía editable.

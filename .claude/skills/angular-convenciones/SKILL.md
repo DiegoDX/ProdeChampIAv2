@@ -27,11 +27,12 @@ Aplica estas reglas a todo el código en `/frontend`, además de las de `CLAUDE.
 - Las fechas llegan en UTC y se muestran en la zona horaria del navegador.
 
 ## Interfaz
-- Textos visibles en español; nombres de código en inglés.
+- Textos visibles en español; nombres de código en inglés. Los valores de enums del API (`Group`, `Finished`) nunca se muestran tal como llegan: se traducen con un pipe de `shared/` (ej. `matchStageLabel`).
 - Diseño adaptable a celular primero (375px de ancho como referencia).
 - Siempre mostrar estado de carga y mensajes de error en español, también en las acciones: mientras se guarda, el botón se deshabilita y lo indica, y al terminar bien se confirma.
 
 ## Pruebas
+- Los datos simulados usan valores que el API devuelve de verdad (`stage: 'Group'`, no `'Grupo A'`): compruébalos en los DTO y enums del backend.
 - Cada servicio con pruebas usando `HttpClient` simulado.
 - Todo componente con lógica tiene su spec: validaciones, deshabilitar o resaltar, estados de carga, error y lista vacía, y acciones (navegar, cerrar sesión). Solo quedan sin spec los que únicamente alojan rutas o muestran texto fijo.
 - Para comprobar que una lista contiene una función u objeto, usa `includes(...)` con `toBe(true)` o `toEqual`: en Vitest, `expect(undefined).toContain(fn)` pasa.
