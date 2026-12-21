@@ -9,14 +9,20 @@
   } @else {
     <form [formGroup]="form" (ngSubmit)="askConfirmation()" novalidate>
       <label for="champion">Campeón</label>
-      <select id="champion" formControlName="championTeamId">
+      @let championMissing = submitted() && form.controls.championTeamId.invalid;
+      <select
+        id="champion"
+        formControlName="championTeamId"
+        [attr.aria-invalid]="championMissing ? 'true' : null"
+        [attr.aria-describedby]="championMissing ? 'champion-error' : null"
+      >
         <option [ngValue]="null" disabled>Elige el campeón</option>
         @for (team of teams(); track team.id) {
           <option [ngValue]="team.id">{{ team.name }}</option>
         }
       </select>
-      @if (submitted() && form.controls.championTeamId.invalid) {
-        <p class="error">Elige el campeón para poder guardar.</p>
+      @if (championMissing) {
+        <p id="champion-error" class="error" role="alert">Elige el campeón para poder guardar.</p>
       }
 
       <fieldset formArrayName="acceptedScorers">
@@ -53,7 +59,13 @@
       }
 
       @if (step() === 'confirming') {
-        <div class="confirmation" role="group" aria-labelledby="confirmation-message">
+        <div
+          #confirmation
+          class="confirmation"
+          role="group"
+          tabindex="-1"
+          aria-labelledby="confirmation-message"
+        >
           <p id="confirmation-message">
             El torneo quedará finalizado y se calcularán los puntos de campeón y goleador. Después
             puedes corregir el resultado. ¿Quieres continuar?
@@ -64,7 +76,7 @@
           </div>
         </div>
       } @else {
-        <button type="submit" [disabled]="step() === 'saving'">
+        <button #saveButton type="submit" [disabled]="step() === 'saving'">
           {{ step() === 'saving' ? 'Guardando…' : 'Guardar' }}
         </button>
       }

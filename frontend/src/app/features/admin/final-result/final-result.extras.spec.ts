@@ -108,6 +108,52 @@ describe('FinalResultComponent extra behavior', () => {
     expect(element().textContent).toContain(CHAMPION_REQUIRED);
   });
 
+  it('save_WithoutChampion_AnnouncesErrorLinkedToSelect', async () => {
+    await create(emptyResult);
+    expect(select().hasAttribute('aria-invalid')).toBe(false);
+
+    await click('Guardar');
+
+    const alert = element().querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain(CHAMPION_REQUIRED);
+    expect(select().getAttribute('aria-invalid')).toBe('true');
+    expect(select().getAttribute('aria-describedby')).toBe(alert!.id);
+  });
+
+  it('render_Loaded_DoesNotStealFocus', async () => {
+    await create(emptyResult);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('confirming_Focus_MovesToConfirmationAndBackOnCancel', async () => {
+    await create({ ...emptyResult, championTeamId: 1 });
+
+    await click('Guardar');
+    const confirmation = element().querySelector('[role="group"]');
+    expect(confirmation).not.toBeNull();
+    expect(document.activeElement).toBe(confirmation);
+
+    await click('Cancelar');
+    expect(document.activeElement).toBe(button('Guardar'));
+  });
+
+  it.each(['success', 'error'])('save_Finished_FocusReturnsToSaveButton (%s)', async (outcome) => {
+    await create({ ...emptyResult, championTeamId: 1 });
+    await click('Guardar');
+    await click('Confirmar');
+
+    if (outcome === 'success') {
+      response.next({ ...emptyResult, championTeamId: 1 });
+    } else {
+      response.error(new HttpErrorResponse({ status: 0 }));
+    }
+    await render();
+
+    expect(button('Guardar')).toBeDefined();
+    expect(document.activeElement).toBe(button('Guardar'));
+  });
+
   it('render_Teams_AreSortedByName', async () => {
     await create(emptyResult);
 

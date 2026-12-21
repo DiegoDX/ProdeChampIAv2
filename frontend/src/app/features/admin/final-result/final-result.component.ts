@@ -1,4 +1,14 @@
-import { Component, OnInit, inject, input, numberAttribute, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  afterRenderEffect,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -44,6 +54,24 @@ export class FinalResultComponent implements OnInit {
     // Una casilla por nombre, en el mismo orden que `scorers`.
     acceptedScorers: new FormArray<FormControl<boolean>>([]),
   });
+
+  private readonly confirmation = viewChild<ElementRef<HTMLElement>>('confirmation');
+  private readonly saveButton = viewChild<ElementRef<HTMLElement>>('saveButton');
+
+  constructor() {
+    // La confirmación reemplaza al botón "Guardar" (y al revés). Sin mover el foco, quien usa teclado o
+    // lector de pantalla lo perdería y no se enteraría del cambio.
+    let previousStep = this.step();
+    afterRenderEffect(() => {
+      const step = this.step();
+      if (step === previousStep) {
+        return;
+      }
+      previousStep = step;
+      const target = step === 'confirming' ? this.confirmation() : this.saveButton();
+      target?.nativeElement.focus();
+    });
+  }
 
   ngOnInit(): void {
     forkJoin({
