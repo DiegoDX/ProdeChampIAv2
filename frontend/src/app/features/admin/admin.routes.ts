@@ -1,0 +1,11 @@
+import { Routes } from '@angular/router';
+
+// Rutas de la zona de administración. La ruta padre (/admin) aplica adminGuard a todas.
+export const adminRoutes: Routes = [
+  {
+    path: '',
+    title: 'Administración · Prode',
+    loadComponent: () =>
+      import('./admin-home/admin-home.component').then((m) => m.AdminHomeComponent),
+  },
+];
