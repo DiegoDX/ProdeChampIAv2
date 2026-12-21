@@ -56,4 +56,20 @@ public sealed class PredictionRepository(ProdeDbContext context) : IPredictionRe
             .AsNoTracking()
             .Where(s => s.LeagueId == leagueId)
             .ToListAsync(cancellationToken);
+
+    // Pendiente de implementar (issue #12).
+    public Task<SpecialPrediction?> GetSpecialAsync(int leagueId, int userId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #12).
+    public Task AddSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #12).
+    public Task UpdateSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #12).
+    public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByTournamentAsync(int tournamentId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

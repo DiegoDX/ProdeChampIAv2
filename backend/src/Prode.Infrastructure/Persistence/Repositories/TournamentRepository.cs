@@ -70,4 +70,20 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
 
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    // Pendiente de implementar (issue #12).
+    public Task<bool> HasTeamAsync(int tournamentId, int teamId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #12).
+    public Task<IReadOnlyList<string>> ListTopScorerNamesAsync(int tournamentId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    // Pendiente de implementar (issue #12).
+    public Task SaveFinalResultAsync(
+        Tournament tournament,
+        IReadOnlyCollection<string> topScorerNames,
+        IReadOnlyCollection<SpecialPrediction> specialPredictions,
+        CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }
