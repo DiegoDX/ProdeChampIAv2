@@ -95,7 +95,7 @@ dotnet run --project src/Prode.Api --launch-profile http
 
 **Importar un torneo**
 
-Solo el administrador (el usuario registrado con el email de `Admin:Email`) puede cargar torneos. La carga se hace enviando un archivo JSON a `POST /admin/tournaments/import`. En `backend/samples/sample-tournament.json` hay un ejemplo con 4 equipos y 6 partidos ficticios:
+Solo el administrador (el usuario registrado con el email de `Admin:Email`) puede cargar torneos. La carga se hace desde la app, en `/admin` → "Importar torneo", o enviando un archivo JSON a `POST /admin/tournaments/import`. En `backend/samples/sample-tournament.json` hay un ejemplo con 4 equipos y 6 partidos ficticios:
 
 ```json
 {
@@ -108,6 +108,8 @@ Solo el administrador (el usuario registrado con el email de `Admin:Email`) pued
   ]
 }
 ```
+
+Para importarlo sin la app:
 
 1. Iniciar sesión como administrador (`POST /auth/login`) y copiar el `token` de la respuesta.
 2. Enviar el archivo:
@@ -177,5 +179,5 @@ npm test -- --watch=false  # tests (Vitest), una sola pasada
 - Registro, inicio de sesión y cierre de sesión. El token se guarda en `localStorage` y se envía en cada petición al API.
 - "Mis ligas" como pantalla de inicio, protegida: sin sesión redirige al login, y si la API responde 401 (token vencido) se cierra la sesión y vuelve al login.
 - Detalle de liga con las pestañas Partidos y Ranking. En Partidos, la sección "Campeón y goleador" se puede editar hasta que comienza el primer partido del torneo; después queda en solo lectura.
-- Zona de administración en `/admin`, con enlace desde "Mis ligas" solo para el administrador. Lista los torneos cargados y, desde cada uno, se cargan y corrigen los resultados de los partidos ya comenzados (`/admin/tournaments/:id/results`); un usuario común que entra a mano vuelve a "Mis ligas".
+- Zona de administración en `/admin`, con enlace desde "Mis ligas" solo para el administrador. Permite importar un torneo desde un archivo JSON, con vista previa (`/admin/tournaments/import`). Lista los torneos cargados y, desde cada uno, se cargan y corrigen los resultados de los partidos ya comenzados (`/admin/tournaments/:id/results`); un usuario común que entra a mano vuelve a "Mis ligas".
 - Estructura: `src/app/core` (sesión, guards e interceptor), `src/app/features/<funcionalidad>` y `src/app/shared`. Las convenciones están en el skill `angular-convenciones`.
