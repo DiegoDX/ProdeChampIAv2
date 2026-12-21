@@ -9,6 +9,14 @@ export const adminRoutes: Routes = [
       import('./admin-home/admin-home.component').then((m) => m.AdminHomeComponent),
   },
   {
+    path: 'tournaments/import',
+    title: 'Importar torneo · Prode',
+    loadComponent: () =>
+      import('./import-tournament/import-tournament.component').then(
+        (m) => m.ImportTournamentComponent,
+      ),
+  },
+  {
     path: 'tournaments/:id/results',
     title: 'Resultados · Prode',
     loadComponent: () =>

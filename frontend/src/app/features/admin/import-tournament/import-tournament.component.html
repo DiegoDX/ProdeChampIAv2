@@ -1,0 +1,54 @@
+<section class="import">
+  <a routerLink="/admin" class="back">← Administración</a>
+  <h1>Importar torneo</h1>
+
+  <!-- El selector nativo se oculta a la vista: sus textos dependen del idioma del navegador. -->
+  <input
+    #fileInput
+    id="tournament-file"
+    class="file-input"
+    type="file"
+    accept=".json,application/json"
+    [disabled]="sending()"
+    (click)="prepareSelection(fileInput)"
+    (change)="selectFile(fileInput)"
+  />
+  <label for="tournament-file" class="file-label">Elegir archivo</label>
+  <p class="file-name">{{ fileName() ?? 'Ningún archivo elegido.' }}</p>
+
+  @if (preview(); as tournament) {
+    <div class="preview">
+      <h2>{{ tournament.name }}</h2>
+      <p>{{ tournament.teams }} · {{ tournament.matches }}</p>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <div class="error" role="alert">
+      <p>{{ message }}</p>
+      @if (validationErrors().length > 0) {
+        <ul>
+          @for (item of validationErrors(); track $index) {
+            <li>
+              <strong>{{ item.key | importErrorLocation }}</strong>&ngsp;<code
+                >({{ item.key }})</code
+              >:
+              {{ item.message }}
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  @if (sending()) {
+    <p role="status">Importando el torneo…</p>
+  }
+  @if (imported(); as tournament) {
+    <p class="success" role="status">
+      Torneo «{{ tournament.name }}» importado. <a routerLink="/admin">Ver torneos</a>
+    </p>
+  }
+
+  <button type="button" [disabled]="!canImport()" (click)="importTournament()">Importar</button>
+</section>
