@@ -47,5 +47,5 @@ Clean Architecture con cuatro proyectos: Domain, Application, Infrastructure, Ap
 - `revisar-pr`: revisar un PR (usar en una sesión nueva, no en la que escribió el código).
 - `actualizar-docs`: actualizar documentación después de un merge.
 - `angular-convenciones`: convenciones del frontend.
-- `ciclo-issues`: trabajar varios issues en cadena, deteniéndose antes de cada merge.
+- `ciclo-issues`: trabajar varios issues en cadena; hace el merge automático solo de los PRs de bajo riesgo y se detiene en los demás.
 - `registrar-aprendizaje`: convertir un error o corrección en una regla.
