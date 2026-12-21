@@ -90,6 +90,8 @@ dotnet run --project src/Prode.Api --launch-profile http
 - Swagger UI (solo en desarrollo): `http://localhost:5231/swagger`.
 - Autenticación: `POST /auth/register`, `POST /auth/login` y `GET /auth/me` (protegido). En Swagger UI, el botón **Authorize** permite pegar el token devuelto por login o registro.
 - Torneos (cualquier usuario autenticado): `GET /tournaments` lista los torneos y `GET /tournaments/{id}/matches` devuelve los partidos ordenados por fecha, con filtro opcional `?status=Scheduled` o `?status=Finished`.
+- Campeón y goleador (miembros de la liga): `PUT /leagues/{id}/special-prediction` guarda la elección hasta que comienza el primer partido del torneo, y `GET /leagues/{id}/special-prediction/me` la devuelve. Desde ese momento, `GET /leagues/{id}/special-predictions` muestra la de todos los miembros.
+- Resultado final (solo administrador, desde el primer partido del torneo): `GET /admin/tournaments/{id}/final-result` lista los nombres de goleador que escribieron los usuarios, y `PUT` en la misma ruta, con `{ "championTeamId": 1, "topScorerNames": ["Messi", "Lionel Messi"] }`, marca el torneo como finalizado y calcula los puntos. Se puede repetir para corregir.
 
 **Importar un torneo**
 
@@ -174,5 +176,6 @@ npm test -- --watch=false  # tests (Vitest), una sola pasada
 **Qué hay**
 - Registro, inicio de sesión y cierre de sesión. El token se guarda en `localStorage` y se envía en cada petición al API.
 - "Mis ligas" como pantalla de inicio, protegida: sin sesión redirige al login, y si la API responde 401 (token vencido) se cierra la sesión y vuelve al login.
+- Detalle de liga con las pestañas Partidos y Ranking. En Partidos, la sección "Campeón y goleador" se puede editar hasta que comienza el primer partido del torneo; después queda en solo lectura.
 - Zona de administración en `/admin`, con enlace desde "Mis ligas" solo para el administrador. Lista los torneos cargados y, desde cada uno, se cargan y corrigen los resultados de los partidos ya comenzados (`/admin/tournaments/:id/results`); un usuario común que entra a mano vuelve a "Mis ligas".
 - Estructura: `src/app/core` (sesión, guards e interceptor), `src/app/features/<funcionalidad>` y `src/app/shared`. Las convenciones están en el skill `angular-convenciones`.
