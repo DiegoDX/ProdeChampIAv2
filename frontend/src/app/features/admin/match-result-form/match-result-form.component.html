@@ -1,0 +1,54 @@
+<article class="match" [class.pending]="!hasResult()">
+  <header class="match-header">
+    <span>{{ match().kickoffUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
+    <span>{{ match().stage }}</span>
+    @if (!hasResult()) {
+      <span class="badge">Sin resultado</span>
+    }
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="score">
+      <label class="team" for="result-home-{{ match().id }}">{{ match().homeTeam.name }}</label>
+      <input
+        id="result-home-{{ match().id }}"
+        name="homeGoals"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        formControlName="homeGoals"
+        [readOnly]="saving()"
+      />
+      <span>-</span>
+      <input
+        id="result-away-{{ match().id }}"
+        name="awayGoals"
+        type="number"
+        inputmode="numeric"
+        min="0"
+        formControlName="awayGoals"
+        [readOnly]="saving()"
+      />
+      <label class="team away" for="result-away-{{ match().id }}">{{
+        match().awayTeam.name
+      }}</label>
+    </div>
+
+    @for (message of validationMessages(); track message) {
+      <p class="error">{{ message }}</p>
+    }
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <!-- La confirmación se oculta al volver a escribir: lo que se ve ya no es lo guardado. -->
+      @if (saved() && !form.dirty) {
+        <span class="saved" role="status">Resultado guardado.</span>
+      }
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+</article>

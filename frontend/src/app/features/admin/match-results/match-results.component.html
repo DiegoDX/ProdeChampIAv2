@@ -1,0 +1,26 @@
+<section class="results">
+  <a routerLink="/admin" class="back">← Administración</a>
+  <h1>Resultados</h1>
+  <p class="hint">
+    Cuentan los goles hasta el final de la prórroga, si la hubo. Los penales no se incluyen.
+  </p>
+
+  @if (loading()) {
+    <p>Cargando partidos…</p>
+  } @else if (loadError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else {
+    @for (match of startedMatches(); track match.id) {
+      @let state = saveStates().get(match.id);
+      <app-match-result-form
+        [match]="match"
+        [saving]="state?.status === 'saving'"
+        [saved]="state?.status === 'saved'"
+        [error]="state?.error ?? null"
+        (save)="saveResult(match.id, $event)"
+      />
+    } @empty {
+      <p>Todavía no comenzó ningún partido de este torneo.</p>
+    }
+  }
+</section>
