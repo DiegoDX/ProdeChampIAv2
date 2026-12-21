@@ -22,4 +22,10 @@ export const adminRoutes: Routes = [
     loadComponent: () =>
       import('./match-results/match-results.component').then((m) => m.MatchResultsComponent),
   },
+  {
+    path: 'tournaments/:id/final-result',
+    title: 'Resultado final · Prode',
+    loadComponent: () =>
+      import('./final-result/final-result.component').then((m) => m.FinalResultComponent),
+  },
 ];
