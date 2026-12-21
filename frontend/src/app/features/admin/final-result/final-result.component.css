@@ -29,6 +29,10 @@ select {
   background: #fff;
 }
 
+legend {
+  padding: 0;
+}
+
 fieldset {
   min-width: 0;
   margin: 0;
