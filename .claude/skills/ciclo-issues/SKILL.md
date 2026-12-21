@@ -28,10 +28,16 @@ Para cada issue, en orden:
     - Cambia `CLAUDE.md`, skills, agentes, hooks o workflows de `.github` (incluye lo que haya cambiado el paso 9).
     - Agrega o actualiza paquetes NuGet o npm.
     - Toca despliegue, Azure o secretos.
-    - Cambia más de 400 líneas (agregadas más borradas, contando tests y archivos generados).
+    - Cambia más de 400 líneas de código (agregadas más borradas). No cuentan los tests, la documentación (`.md`) ni los archivos generados. Se calcula con el comando de abajo.
     - La revisión encontró problemas bloqueantes o importantes en cualquiera de sus rondas, aunque ya estén corregidos.
 
     Si dudas de si una condición se cumple, trátala como cumplida.
+
+    Líneas de código del PR:
+
+    ```bash
+    gh pr view <pr> --json files --jq '[.files[] | select(.path | test("^backend/tests/|\\.spec\\.ts$|\\.md$|/Migrations/|package-lock\\.json$") | not) | .additions + .deletions] | add // 0'
+    ```
 11. **Merge.**
     - **Si necesita aprobación humana**, no hagas el merge. Detente y entrega al usuario:
       - El enlace del PR y las condiciones del paso 10 que cumple.
