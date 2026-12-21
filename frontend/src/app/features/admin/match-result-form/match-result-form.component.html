@@ -1,7 +1,7 @@
 <article class="match" [class.pending]="!hasResult()">
   <header class="match-header">
     <span>{{ match().kickoffUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
-    <span>{{ match().stage }}</span>
+    <span>{{ match().stage | matchStageLabel }}</span>
     @if (!hasResult()) {
       <span class="badge">Sin resultado</span>
     }
@@ -36,9 +36,11 @@
 
     @for (message of validationMessages(); track message) {
       <p class="error">{{ message }}</p>
-    }
-    @if (error(); as message) {
-      <p class="error" role="alert">{{ message }}</p>
+    } @empty {
+      <!-- El error del API es del intento anterior: no se mezcla con los de validación. -->
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
     }
 
     <div class="actions">

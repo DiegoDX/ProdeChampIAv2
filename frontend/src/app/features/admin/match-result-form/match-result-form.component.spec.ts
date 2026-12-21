@@ -7,7 +7,7 @@ const match: MatchDto = {
   homeTeam: { id: 1, name: 'Argentina', code: 'ARG' },
   awayTeam: { id: 2, name: 'Brasil', code: 'BRA' },
   kickoffUtc: '2026-06-11T19:00:00Z',
-  stage: 'Grupo A',
+  stage: 'Group',
   status: 'Finished',
   homeGoals: 2,
   awayGoals: 1,
@@ -78,6 +78,24 @@ describe('MatchResultFormComponent', () => {
 
     expect(save).not.toHaveBeenCalled();
     expect(element().textContent).toContain('número entero válido');
+  });
+
+  it('render_GroupStage_ShowsStageInSpanish', () => {
+    expect(element().textContent).toContain('Fase de grupos');
+    expect(element().textContent).not.toContain('Group');
+  });
+
+  it('submit_InvalidAfterApiError_ShowsOnlyValidationMessage', async () => {
+    fixture.componentRef.setInput('error', 'El partido no existe.');
+    await render();
+    expect(element().textContent).toContain('El partido no existe.');
+    type('homeGoals', '');
+
+    element().querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await render();
+
+    expect(element().textContent).toContain('Los goles son obligatorios.');
+    expect(element().textContent).not.toContain('El partido no existe.');
   });
 
   it('submit_BothGoalsEmpty_ShowsRequiredMessageOnce', async () => {

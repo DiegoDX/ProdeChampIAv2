@@ -2,13 +2,14 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatchDto } from '../../../core/tournaments/tournament.models';
+import { MatchStageLabelPipe } from '../../../shared/match-stage-label.pipe';
 import { SetMatchResultRequest } from '../match-result.models';
 
 // Tarjeta para cargar o corregir el resultado de un partido. Componente de presentación: no llama
 // al API; emite `save` con los goles ya validados.
 @Component({
   selector: 'app-match-result-form',
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, MatchStageLabelPipe],
   templateUrl: './match-result-form.component.html',
   styleUrl: './match-result-form.component.css',
 })
