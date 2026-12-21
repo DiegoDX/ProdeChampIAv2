@@ -1,9 +1,10 @@
 using Prode.Application.Tournaments;
 
 namespace Prode.Application.Predictions;
-
-// Contratos de entrada y salida de los casos de uso de pronósticos.
+//Son "contratos" porque fijan cómo se comunican el frontend y el backend:
+//qué datos manda el frontend y qué datos recibe de vuelta. Este archivo no tiene lógica, solo define formas de datos.
 // Los campos de entrada son anulables para poder validar cuerpos incompletos y responder con mensajes claros.
+//Las formas de los datos que entran(Request) y salen(Dto)
 public sealed record UpsertPredictionRequest(int? HomeGoals, int? AwayGoals);
 
 public sealed record PredictionDto(int Id, int LeagueId, int MatchId, int HomeGoals, int AwayGoals);

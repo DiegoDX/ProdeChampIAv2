@@ -4,7 +4,8 @@ import { RankingEntryDto } from '../ranking.models';
 // Tabla del ranking de una liga. Componente de presentación: resalta la fila del usuario actual.
 // El orden y las posiciones (con empates 1, 1, 3) ya vienen calculados por el backend.
 @Component({
-  selector: 'app-ranking-table',
+  selector: 'app-ranking-table', // la etiqueta HTML para usarlo: <app-ranking-table>
+  // template el HTML (aquí escrito dentro del mismo archivo)
   template: `
     <table>
       <thead>
@@ -29,6 +30,7 @@ import { RankingEntryDto } from '../ranking.models';
       </tbody>
     </table>
   `,
+  // el CSS, que solo afecta a este componente
   styles: `
     table {
       width: 100%;
@@ -55,6 +57,6 @@ import { RankingEntryDto } from '../ranking.models';
   `,
 })
 export class RankingTableComponent {
-  readonly entries = input.required<RankingEntryDto[]>();
+  readonly entries = input.required<RankingEntryDto[]>(); // dato que recibe del padre
   readonly currentUserId = input<number | null>(null);
 }

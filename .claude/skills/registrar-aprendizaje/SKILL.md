@@ -1,6 +1,8 @@
 ---
 name: registrar-aprendizaje
 description: Registra en el proyecto Prode lo que se aprendió de un error o corrección (de la revisión, el CI o el usuario) y lo convierte en una regla para que no se repita. Úsalo al final de un ciclo con correcciones, o cuando el usuario diga que algo salió mal o que algo debe hacerse siempre de otra forma.
+model: sonnet
+effort: low
 ---
 
 # Registrar un aprendizaje

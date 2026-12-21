@@ -1,6 +1,8 @@
 ---
 name: revisar-pr
 description: Revisa un pull request del proyecto Prode contra su issue y las reglas de CLAUDE.md. Úsalo cuando el usuario pida revisar o auditar un PR.
+model: sonnet
+effort: medium
 ---
 
 # Revisar un pull request
