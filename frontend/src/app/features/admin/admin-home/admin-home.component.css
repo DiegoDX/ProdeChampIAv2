@@ -30,8 +30,15 @@
   overflow-wrap: anywhere;
 }
 
-.tournaments a {
+.links {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
+  gap: 0.5rem;
+  text-align: right;
+}
+
+.tournaments a {
   color: #1f6f43;
 }
 

@@ -15,7 +15,12 @@
       @for (tournament of tournaments(); track tournament.id) {
         <li>
           <span>{{ tournament.name }}</span>
-          <a [routerLink]="['/admin/tournaments', tournament.id, 'results']">Resultados</a>
+          <span class="links">
+            <a [routerLink]="['/admin/tournaments', tournament.id, 'results']">Resultados</a>
+            <a [routerLink]="['/admin/tournaments', tournament.id, 'final-result']"
+              >Resultado final</a
+            >
+          </span>
         </li>
       }
     </ul>

@@ -1,0 +1,85 @@
+<section class="final-result">
+  <a routerLink="/admin" class="back">← Administración</a>
+  <h1>Resultado final</h1>
+
+  @if (loading()) {
+    <p>Cargando el resultado final…</p>
+  } @else if (loadError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="askConfirmation()" novalidate>
+      <label for="champion">Campeón</label>
+      @let championMissing = submitted() && form.controls.championTeamId.invalid;
+      <select
+        id="champion"
+        formControlName="championTeamId"
+        [attr.aria-invalid]="championMissing ? 'true' : null"
+        [attr.aria-describedby]="championMissing ? 'champion-error' : null"
+      >
+        <option [ngValue]="null" disabled>Elige el campeón</option>
+        @for (team of teams(); track team.id) {
+          <option [ngValue]="team.id">{{ team.name }}</option>
+        }
+      </select>
+      @if (championMissing) {
+        <p id="champion-error" class="error" role="alert">Elige el campeón para poder guardar.</p>
+      }
+
+      <fieldset formArrayName="acceptedScorers">
+        <legend>Goleador</legend>
+        @if (scorers().length > 0) {
+          <p class="hint">
+            Marca todos los nombres correctos, aunque estén escritos de distinta forma. Si nadie
+            acertó, no marques ninguno.
+          </p>
+          <ul>
+            @for (scorer of scorers(); track scorer.name; let index = $index) {
+              <li>
+                <label>
+                  <input type="checkbox" [formControlName]="index" />
+                  <span class="name">{{ scorer.name }}</span>
+                  <span class="count">
+                    {{ scorer.count }} {{ scorer.count === 1 ? 'pronóstico' : 'pronósticos' }}
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="hint">Ningún usuario escribió un goleador en este torneo.</p>
+        }
+      </fieldset>
+
+      @if (saveError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <!-- Se oculta al cambiar la selección: lo que se ve ya no es lo guardado. -->
+      @if (saved() && !form.dirty) {
+        <p class="saved" role="status">Resultado final guardado.</p>
+      }
+
+      @if (step() === 'confirming') {
+        <div
+          #confirmation
+          class="confirmation"
+          role="group"
+          tabindex="-1"
+          aria-labelledby="confirmation-message"
+        >
+          <p id="confirmation-message">
+            El torneo quedará finalizado y se calcularán los puntos de campeón y goleador. Después
+            puedes corregir el resultado. ¿Quieres continuar?
+          </p>
+          <div class="actions">
+            <button type="button" class="secondary" (click)="backToEditing()">Cancelar</button>
+            <button type="button" (click)="save()">Confirmar</button>
+          </div>
+        </div>
+      } @else {
+        <button #saveButton type="submit" [disabled]="step() === 'saving'">
+          {{ step() === 'saving' ? 'Guardando…' : 'Guardar' }}
+        </button>
+      }
+    </form>
+  }
+</section>

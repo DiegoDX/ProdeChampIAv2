@@ -30,6 +30,8 @@ Aplica estas reglas a todo el código en `/frontend`, además de las de `CLAUDE.
 - Textos visibles en español; nombres de código en inglés. Los valores de enums del API (`Group`, `Finished`) nunca se muestran tal como llegan: se traducen con un pipe de `shared/` (ej. `matchStageLabel`).
 - Diseño adaptable a celular primero (375px de ancho como referencia).
 - Siempre mostrar estado de carga y mensajes de error en español, también en las acciones: mientras se guarda, el botón se deshabilita y lo indica, y al terminar bien se confirma.
+- Si una acción quita de la pantalla el elemento con foco (ej. un botón que se reemplaza por una confirmación), mueve el foco a lo que aparece en su lugar.
+- Los errores que aparecen tras una acción llevan `role="alert"`; los de un campo, además, se asocian a él con `aria-invalid` y `aria-describedby`.
 
 ## Pruebas
 - Los datos simulados usan valores que el API devuelve de verdad (`stage: 'Group'`, no `'Grupo A'`): compruébalos en los DTO y enums del backend.
