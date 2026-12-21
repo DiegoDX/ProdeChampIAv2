@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, of } from 'rxjs';
 import { UserDto } from '../../../core/auth/auth.models';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CLOCK } from '../../../core/clock/clock';
@@ -17,6 +17,7 @@ import {
   PredictionDto,
 } from '../../predictions/prediction.models';
 import { PredictionService } from '../../predictions/prediction.service';
+import { SpecialPredictionService } from '../../predictions/special-prediction.service';
 import { RankingTableComponent } from '../../ranking/ranking-table/ranking-table.component';
 import { RankingEntryDto } from '../../ranking/ranking.models';
 import { LeagueDetailDto } from '../league.models';
@@ -134,6 +135,8 @@ describe('LeagueDetailComponent', () => {
       imports: [LeagueDetailComponent],
       providers: [
         provideRouter([]),
+        // Sección "Campeón y goleador": tiene su propio spec; aquí solo se evita que llame al API.
+        { provide: SpecialPredictionService, useValue: { getMine: () => of(null) } },
         { provide: CLOCK, useValue: { now: () => new Date(NOW_UTC) } },
         { provide: AuthService, useValue: { currentUser: signal(user).asReadonly() } },
         { provide: LeagueService, useValue: { getLeague, getRanking } },

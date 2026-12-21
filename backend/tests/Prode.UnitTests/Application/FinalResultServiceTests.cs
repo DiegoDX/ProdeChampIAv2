@@ -471,6 +471,71 @@ public sealed class FinalResultServiceTests
         Assert.Equal(20, StoredPoints(LeagueId, AnaId));
     }
 
+    // Cargar el resultado tampoco se permite antes del cierre: la respuesta mostraría los nombres escritos.
+    [Fact]
+    public async Task Set_OneSecondBeforeFirstKickoff_ReturnsConflictAndSavesNothing()
+    {
+        MoveClockTo(OneSecondBeforeFirstKickoff);
+
+        var result = await SetAsync(AtlId, ["Messi"]);
+
+        Assert.Equal(MatchResultError.Conflict, result.Error);
+        Assert.Equal(FinalResultMessages.PredictionsStillOpen, result.Message);
+        Assert.Null(result.Value);
+        AssertNothingSaved();
+    }
+
+    [Fact]
+    public async Task Set_AtExactFirstKickoff_Succeeds()
+    {
+        MoveClockTo(AtFirstKickoff);
+
+        Assert.True((await SetAsync(AtlId, ["Messi"])).Succeeded);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public async Task Set_BlankNameInList_ReturnsValidationErrorAndSavesNothing(string? name)
+    {
+        MoveClockTo(AfterClose);
+
+        var result = await _service.SetAsync(TournamentId, new SetFinalResultRequest(AtlId, ["Messi", name]));
+
+        Assert.Equal(MatchResultError.Validation, result.Error);
+        Assert.Equal([FinalResultMessages.TopScorerNameBlank], result.ValidationErrors["topScorerNames"]);
+        AssertNothingSaved();
+    }
+
+    // El largo se mide sin los espacios de los extremos, igual que al pronosticar.
+    [Theory]
+    [InlineData(100, true)]
+    [InlineData(101, false)]
+    public async Task Set_NameLengthAtLimit_IsValidatedAfterTrimming(int length, bool valid)
+    {
+        MoveClockTo(AfterClose);
+
+        var result = await SetAsync(AtlId, [$"  {new string('a', length)}  "]);
+
+        Assert.Equal(valid, result.Succeeded);
+        if (!valid)
+        {
+            Assert.Equal([FinalResultMessages.TopScorerNameTooLong], result.ValidationErrors["topScorerNames"]);
+            AssertNothingSaved();
+        }
+    }
+
+    [Fact]
+    public async Task Set_RepeatedNamesIgnoringCaseAndSpaces_StoresEachOnce()
+    {
+        MoveClockTo(AfterClose);
+
+        await SetAsync(AtlId, ["Messi", " MESSI ", "Lionel Messi"]);
+
+        Assert.Equal(["Messi", "Lionel Messi"], _tournaments.AcceptedNames[TournamentId]);
+    }
+
     private void AssertNothingSaved()
     {
         Assert.Equal(0, _tournaments.SaveCalls);
@@ -487,6 +552,8 @@ public sealed class FinalResultServiceTests
         FinalResultMessages.ChampionRequired,
         FinalResultMessages.ChampionNotInTournament,
         FinalResultMessages.TopScorerNamesRequired,
+        FinalResultMessages.TopScorerNameBlank,
+        FinalResultMessages.TopScorerNameTooLong,
         FinalResultMessages.TournamentNotFound,
         FinalResultMessages.PredictionsStillOpen
     ];

@@ -17,7 +17,7 @@ public class SpecialPrediction
     public int ChampionTeamId { get; set; }
     public Team ChampionTeam { get; set; } = null!;
 
-    // Se compara con Tournament.TopScorerName.
+    // Texto libre. Se compara con los nombres aceptados del torneo (Tournament.TopScorers).
     public string TopScorerName { get; set; } = string.Empty;
 
     // Se calcula al terminar el torneo.

@@ -71,19 +71,46 @@ public sealed class TournamentRepository(ProdeDbContext context) : ITournamentRe
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    // Pendiente de implementar (issue #12).
     public Task<bool> HasTeamAsync(int tournamentId, int teamId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        context.TournamentTeams.AnyAsync(tt => tt.TournamentId == tournamentId && tt.TeamId == teamId, cancellationToken);
 
-    // Pendiente de implementar (issue #12).
-    public Task<IReadOnlyList<string>> ListTopScorerNamesAsync(int tournamentId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<IReadOnlyList<string>> ListTopScorerNamesAsync(int tournamentId, CancellationToken cancellationToken) =>
+        await context.TournamentTopScorers
+            .Where(ts => ts.TournamentId == tournamentId)
+            .OrderBy(ts => ts.Id)
+            .Select(ts => ts.Name)
+            .ToListAsync(cancellationToken);
 
-    // Pendiente de implementar (issue #12).
-    public Task SaveFinalResultAsync(
+    // El borrado de los nombres anteriores se ejecuta directo en la base, así que hace falta una transacción
+    // explícita para que todo (torneo, nombres y puntos) se guarde o se descarte junto.
+    public async Task SaveFinalResultAsync(
         Tournament tournament,
         IReadOnlyCollection<string> topScorerNames,
         IReadOnlyCollection<SpecialPrediction> specialPredictions,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+
+        await context.TournamentTopScorers
+            .Where(ts => ts.TournamentId == tournament.Id)
+            .ExecuteDeleteAsync(cancellationToken);
+        context.TournamentTopScorers.AddRange(
+            topScorerNames.Select(name => new TournamentTopScorer { TournamentId = tournament.Id, Name = name }));
+
+        // El torneo y los pronósticos llegan sin seguimiento: se marcan solo las columnas que cambian.
+        var tournamentEntry = context.Entry(tournament);
+        tournamentEntry.State = EntityState.Unchanged;
+        tournamentEntry.Property(t => t.Status).IsModified = true;
+        tournamentEntry.Property(t => t.ChampionTeamId).IsModified = true;
+
+        foreach (var prediction in specialPredictions)
+        {
+            var predictionEntry = context.Entry(prediction);
+            predictionEntry.State = EntityState.Unchanged;
+            predictionEntry.Property(p => p.Points).IsModified = true;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
 }

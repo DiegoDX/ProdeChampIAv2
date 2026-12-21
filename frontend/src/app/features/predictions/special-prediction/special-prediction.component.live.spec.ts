@@ -149,4 +149,19 @@ describe('SpecialPredictionComponent while the screen stays open', () => {
       'El primer partido del torneo ya comenzó; no se pueden cargar ni modificar el campeón y el goleador.',
     ]);
   });
+
+  // Mientras se guarda no se puede escribir: la respuesta reemplaza los campos y se perdería lo nuevo.
+  it('save_Pending_LocksFieldsUntilTheResponseArrives', async () => {
+    submitForm();
+    await render();
+
+    expect(select()?.disabled).toBe(true);
+    expect(scorer()?.disabled).toBe(true);
+
+    save$.next(existing);
+    await render();
+
+    expect(select()?.disabled).toBe(false);
+    expect(scorer()?.disabled).toBe(false);
+  });
 });

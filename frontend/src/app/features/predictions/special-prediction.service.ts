@@ -1,17 +1,32 @@
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, catchError, of, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { SpecialPredictionDto, UpsertSpecialPredictionRequest } from './special-prediction.models';
 
 // Acceso al API del pronóstico de campeón y goleador.
 @Injectable({ providedIn: 'root' })
 export class SpecialPredictionService {
-  // Pendiente de implementar (issue #12). Emite null si el usuario todavía no eligió.
+  private readonly http = inject(HttpClient);
+
+  // Campeón y goleador del usuario actual. El API responde 404 si todavía no eligió: se emite null.
   getMine(leagueId: number): Observable<SpecialPredictionDto | null> {
-    throw new Error(`Pendiente de implementar (issue #12): ${leagueId}`);
+    return this.http
+      .get<SpecialPredictionDto>(`${environment.apiUrl}/leagues/${leagueId}/special-prediction/me`)
+      .pipe(
+        catchError((error: unknown) =>
+          error instanceof HttpErrorResponse && error.status === 404
+            ? of(null)
+            : throwError(() => error),
+        ),
+      );
   }
 
-  // Pendiente de implementar (issue #12).
+  // Crea o reemplaza el campeón y el goleador del usuario actual.
   save(leagueId: number, request: UpsertSpecialPredictionRequest): Observable<SpecialPredictionDto> {
-    throw new Error(`Pendiente de implementar (issue #12): ${leagueId} ${request.championTeamId}`);
+    return this.http.put<SpecialPredictionDto>(
+      `${environment.apiUrl}/leagues/${leagueId}/special-prediction`,
+      request,
+    );
   }
 }

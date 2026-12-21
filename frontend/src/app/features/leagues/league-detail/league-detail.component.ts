@@ -14,6 +14,7 @@ import {
   UpsertPredictionRequest,
 } from '../../predictions/prediction.models';
 import { PredictionService } from '../../predictions/prediction.service';
+import { SpecialPredictionComponent } from '../../predictions/special-prediction/special-prediction.component';
 import { RankingTableComponent } from '../../ranking/ranking-table/ranking-table.component';
 import { RankingEntryDto } from '../../ranking/ranking.models';
 import { LeagueDetailDto } from '../league.models';
@@ -49,7 +50,13 @@ interface MatchMessage {
 // `leagues/:id` por enlace de inputs del router (withComponentInputBinding).
 @Component({
   selector: 'app-league-detail',
-  imports: [RouterLink, NgTemplateOutlet, MatchPredictionComponent, RankingTableComponent],
+  imports: [
+    RouterLink,
+    NgTemplateOutlet,
+    MatchPredictionComponent,
+    RankingTableComponent,
+    SpecialPredictionComponent,
+  ],
   templateUrl: './league-detail.component.html',
   styleUrl: './league-detail.component.css',
 })
@@ -68,7 +75,7 @@ export class LeagueDetailComponent implements OnInit {
   readonly activeTab = signal<LeagueTab>('matches');
 
   protected readonly league = signal<LeagueDetailDto | null>(null);
-  private readonly matches = signal<MatchDto[] | null>(null);
+  protected readonly matches = signal<MatchDto[] | null>(null);
   private readonly myPredictions = signal<Map<number, MyPredictionDto> | null>(null);
   protected readonly loadError = signal<string | null>(null);
   protected readonly loading = computed(
