@@ -12,7 +12,10 @@
   } @else {
     <ul class="tournaments">
       @for (tournament of tournaments(); track tournament.id) {
-        <li>{{ tournament.name }}</li>
+        <li>
+          <span>{{ tournament.name }}</span>
+          <a [routerLink]="['/admin/tournaments', tournament.id, 'results']">Resultados</a>
+        </li>
       }
     </ul>
   }

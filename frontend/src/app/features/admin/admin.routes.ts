@@ -8,4 +8,10 @@ export const adminRoutes: Routes = [
     loadComponent: () =>
       import('./admin-home/admin-home.component').then((m) => m.AdminHomeComponent),
   },
+  {
+    path: 'tournaments/:id/results',
+    title: 'Resultados · Prode',
+    loadComponent: () =>
+      import('./match-results/match-results.component').then((m) => m.MatchResultsComponent),
+  },
 ];

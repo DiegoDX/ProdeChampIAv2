@@ -1,0 +1,17 @@
+.results {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.back {
+  color: #1f6f43;
+}
+
+.hint {
+  color: #5b6472;
+}
+
+.error {
+  color: #b3261e;
+}
