@@ -12,6 +12,7 @@ import { TournamentService } from '../../../core/tournaments/tournament.service'
 import { MatchPredictionComponent } from '../../predictions/match-prediction/match-prediction.component';
 import { MyPredictionDto, PredictionDto } from '../../predictions/prediction.models';
 import { PredictionService } from '../../predictions/prediction.service';
+import { SpecialPredictionService } from '../../predictions/special-prediction.service';
 import { LeagueDetailDto } from '../league.models';
 import { LeagueService } from '../league.service';
 import { LeagueDetailComponent } from './league-detail.component';
@@ -75,6 +76,8 @@ describe('LeagueDetailComponent while the screen stays open', () => {
       imports: [LeagueDetailComponent],
       providers: [
         provideRouter([]),
+        // Sección "Campeón y goleador": tiene su propio spec; aquí solo se evita que llame al API.
+        { provide: SpecialPredictionService, useValue: { getMine: () => of(null) } },
         { provide: CLOCK, useValue: { now: () => now } },
         { provide: AuthService, useValue: { currentUser: signal(null).asReadonly() } },
         {

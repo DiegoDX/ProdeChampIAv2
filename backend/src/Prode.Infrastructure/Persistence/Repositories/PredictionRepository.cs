@@ -54,6 +54,34 @@ public sealed class PredictionRepository(ProdeDbContext context) : IPredictionRe
     public async Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
         await context.SpecialPredictions
             .AsNoTracking()
+            .Include(s => s.User)
+            .Include(s => s.ChampionTeam)
             .Where(s => s.LeagueId == leagueId)
+            .ToListAsync(cancellationToken);
+
+    // Consulta con seguimiento: el caso de uso modifica el pronóstico devuelto y luego llama a UpdateSpecialAsync.
+    public Task<SpecialPrediction?> GetSpecialAsync(int leagueId, int userId, CancellationToken cancellationToken) =>
+        context.SpecialPredictions.SingleOrDefaultAsync(
+            s => s.LeagueId == leagueId && s.UserId == userId, cancellationToken);
+
+    public async Task AddSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken)
+    {
+        context.SpecialPredictions.Add(prediction);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task UpdateSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken)
+    {
+        context.SpecialPredictions.Update(prediction);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    // Sin seguimiento: el guardado lo hace SaveFinalResultAsync. En orden de carga, para que al agrupar
+    // los nombres de goleador se muestre siempre la misma grafía.
+    public async Task<IReadOnlyList<SpecialPrediction>> ListSpecialByTournamentAsync(int tournamentId, CancellationToken cancellationToken) =>
+        await context.SpecialPredictions
+            .AsNoTracking()
+            .Where(s => s.TournamentId == tournamentId)
+            .OrderBy(s => s.Id)
             .ToListAsync(cancellationToken);
 }

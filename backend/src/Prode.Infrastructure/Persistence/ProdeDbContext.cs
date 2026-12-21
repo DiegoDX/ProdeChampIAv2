@@ -10,6 +10,7 @@ public class ProdeDbContext(DbContextOptions<ProdeDbContext> options) : DbContex
     public DbSet<Tournament> Tournaments => Set<Tournament>();
     public DbSet<Team> Teams => Set<Team>();
     public DbSet<TournamentTeam> TournamentTeams => Set<TournamentTeam>();
+    public DbSet<TournamentTopScorer> TournamentTopScorers => Set<TournamentTopScorer>();
     public DbSet<Match> Matches => Set<Match>();
     public DbSet<League> Leagues => Set<League>();
     public DbSet<LeagueTournament> LeagueTournaments => Set<LeagueTournament>();

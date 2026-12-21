@@ -12,7 +12,7 @@ public class Tournament
     // Se completan al terminar el torneo.
     public int? ChampionTeamId { get; set; }
     public Team? ChampionTeam { get; set; }
-    public string? TopScorerName { get; set; }
+    public ICollection<TournamentTopScorer> TopScorers { get; set; } = new List<TournamentTopScorer>();
 
     public ICollection<TournamentTeam> Teams { get; set; } = new List<TournamentTeam>();
     public ICollection<Match> Matches { get; set; } = new List<Match>();

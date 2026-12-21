@@ -27,4 +27,18 @@ public interface ITournamentRepository
 
     // Guarda el resultado del partido y los puntos de sus pronósticos en una sola operación: se guarda todo o nada.
     Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken);
+
+    // Indica si el equipo participa en el torneo.
+    Task<bool> HasTeamAsync(int tournamentId, int teamId, CancellationToken cancellationToken);
+
+    // Nombres de goleador aceptados al cargar el resultado final (vacío si todavía no se cargó).
+    Task<IReadOnlyList<string>> ListTopScorerNamesAsync(int tournamentId, CancellationToken cancellationToken);
+
+    // Guarda el estado y campeón del torneo, reemplaza los nombres de goleador aceptados y guarda los puntos
+    // de los pronósticos especiales en una sola operación: se guarda todo o nada.
+    Task SaveFinalResultAsync(
+        Tournament tournament,
+        IReadOnlyCollection<string> topScorerNames,
+        IReadOnlyCollection<SpecialPrediction> specialPredictions,
+        CancellationToken cancellationToken);
 }

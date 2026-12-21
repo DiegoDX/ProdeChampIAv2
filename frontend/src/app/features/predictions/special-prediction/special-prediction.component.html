@@ -1,0 +1,60 @@
+<section class="special" [class.locked]="closed()" aria-labelledby="special-title">
+  <h2 id="special-title">Campeón y goleador</h2>
+
+  @if (loadError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (prediction() === undefined) {
+    <p>Cargando tu campeón y goleador…</p>
+  } @else {
+    @if (closed()) {
+      <p class="note">
+        🔒 El primer partido del torneo ya comenzó: el campeón y el goleador están cerrados.
+      </p>
+      @if (prediction() === null) {
+        <p class="note">No elegiste campeón y goleador antes del cierre.</p>
+      }
+    } @else {
+      <p class="note">Se pueden cambiar hasta que comience el primer partido del torneo.</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="championTeamId">Campeón</label>
+      <select id="championTeamId" name="championTeamId" formControlName="championTeamId">
+        <option [ngValue]="null">Elige un equipo</option>
+        @for (team of teams(); track team.id) {
+          <option [ngValue]="team.id">{{ team.name }}</option>
+        }
+      </select>
+      @if (championError(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+
+      <label for="topScorerName">Goleador</label>
+      <input
+        id="topScorerName"
+        name="topScorerName"
+        type="text"
+        autocomplete="off"
+        formControlName="topScorerName"
+      />
+      @if (topScorerError(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+
+      @if (!closed()) {
+        <div class="actions">
+          @if (saved()) {
+            <span class="saved" role="status">Campeón y goleador guardados.</span>
+          }
+          <button type="submit" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      }
+    </form>
+
+    @if (saveError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  }
+</section>

@@ -411,6 +411,19 @@ public sealed class TournamentServiceTests
         public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
+        public Task<bool> HasTeamAsync(int tournamentId, int teamId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> ListTopScorerNamesAsync(int tournamentId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task SaveFinalResultAsync(
+            Tournament tournament,
+            IReadOnlyCollection<string> topScorerNames,
+            IReadOnlyCollection<SpecialPrediction> specialPredictions,
+            CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
     }

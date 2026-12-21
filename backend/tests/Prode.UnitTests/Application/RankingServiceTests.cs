@@ -221,6 +221,18 @@ public sealed class RankingServiceTests
         public Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Prediction>>(Predictions.Where(p => p.LeagueId == leagueId).ToList());
 
+        public Task<SpecialPrediction?> GetSpecialAsync(int leagueId, int userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task AddSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task UpdateSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByTournamentAsync(int tournamentId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<SpecialPrediction>>(Specials.Where(s => s.LeagueId == leagueId).ToList());
 

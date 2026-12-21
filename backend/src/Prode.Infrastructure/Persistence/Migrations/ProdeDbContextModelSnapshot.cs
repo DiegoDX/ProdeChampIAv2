@@ -276,10 +276,6 @@ namespace Prode.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("TopScorerName")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("ChampionTeamId");
@@ -304,6 +300,29 @@ namespace Prode.Infrastructure.Persistence.Migrations
                     b.HasIndex("TeamId");
 
                     b.ToTable("TournamentTeams", (string)null);
+                });
+
+            modelBuilder.Entity("Prode.Domain.Entities.TournamentTopScorer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("TournamentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TournamentId");
+
+                    b.ToTable("TournamentTopScorers", (string)null);
                 });
 
             modelBuilder.Entity("Prode.Domain.Entities.User", b =>
@@ -515,6 +534,17 @@ namespace Prode.Infrastructure.Persistence.Migrations
                     b.Navigation("Tournament");
                 });
 
+            modelBuilder.Entity("Prode.Domain.Entities.TournamentTopScorer", b =>
+                {
+                    b.HasOne("Prode.Domain.Entities.Tournament", "Tournament")
+                        .WithMany("TopScorers")
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Tournament");
+                });
+
             modelBuilder.Entity("Prode.Domain.Entities.League", b =>
                 {
                     b.Navigation("Members");
@@ -532,6 +562,8 @@ namespace Prode.Infrastructure.Persistence.Migrations
                     b.Navigation("Matches");
 
                     b.Navigation("Teams");
+
+                    b.Navigation("TopScorers");
                 });
 
             modelBuilder.Entity("Prode.Domain.Entities.User", b =>

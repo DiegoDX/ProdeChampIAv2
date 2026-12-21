@@ -38,6 +38,8 @@
     </nav>
 
     @if (activeTab() === 'matches') {
+      <app-special-prediction [leagueId]="id()" [matches]="matches() ?? []" />
+
       <h2>Próximos</h2>
       @for (group of upcomingGroups(); track group.date) {
         <h3 class="day">{{ formatGroupDate(group.date) }}</h3>

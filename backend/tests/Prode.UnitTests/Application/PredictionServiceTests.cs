@@ -528,6 +528,19 @@ public sealed class PredictionServiceTests
         public Task<Match?> GetMatchByIdAsync(int matchId, CancellationToken cancellationToken) =>
             Task.FromResult(Matches.SingleOrDefault(m => m.Id == matchId));
 
+        public Task<bool> HasTeamAsync(int tournamentId, int teamId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<string>> ListTopScorerNamesAsync(int tournamentId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task SaveFinalResultAsync(
+            Tournament tournament,
+            IReadOnlyCollection<string> topScorerNames,
+            IReadOnlyCollection<SpecialPrediction> specialPredictions,
+            CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task SaveMatchResultAsync(Match match, IReadOnlyCollection<Prediction> predictions, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
@@ -592,6 +605,18 @@ public sealed class PredictionServiceTests
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Prediction>> ListByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<SpecialPrediction?> GetSpecialAsync(int leagueId, int userId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task AddSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task UpdateSpecialAsync(SpecialPrediction prediction, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByTournamentAsync(int tournamentId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<SpecialPrediction>> ListSpecialByLeagueAsync(int leagueId, CancellationToken cancellationToken) =>
