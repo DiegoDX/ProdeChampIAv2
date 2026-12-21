@@ -1,6 +1,8 @@
 ---
 name: actualizar-docs
 description: Actualiza README, docs y CLAUDE.md del proyecto Prode después de que se hace merge de un PR. Úsalo cuando el usuario diga que aceptó un PR o pida poner al día la documentación.
+model: haiku
+effort: low
 ---
 
 # Actualizar la documentación

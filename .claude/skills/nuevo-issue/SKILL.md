@@ -1,6 +1,8 @@
 ---
 name: nuevo-issue
 description: Convierte una idea corta del usuario en un issue completo del proyecto Prode y lo crea en GitHub. Úsalo cuando el usuario pida crear, redactar o proponer un issue nuevo.
+model: sonnet
+effort: low
 ---
 
 # Crear un issue nuevo

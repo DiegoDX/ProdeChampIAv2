@@ -1,6 +1,8 @@
 ---
 name: escribir-tests
 description: Escribe los tests de un issue del proyecto Prode antes de implementar el código, a partir de sus criterios de aceptación y tests requeridos. Úsalo cuando el usuario pida los tests de un issue o al empezar una implementación con tests primero.
+model: sonnet
+effort: medium
 ---
 
 # Escribir los tests de un issue
