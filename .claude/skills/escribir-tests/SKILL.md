@@ -17,7 +17,7 @@ Recibe el número del issue.
    - Para fechas y horas, usa un `TimeProvider` falso; nunca la hora real.
    - Sin base de datos real en unit tests: usa implementaciones en memoria o dobles de prueba de las interfaces.
    - Un comentario breve en español solo cuando el porqué del caso no sea obvio.
-   - Frontend: las pruebas del framework de Angular configurado en el proyecto.
+   - Frontend: Vitest, en archivos `*.spec.ts` junto al código. Sigue la sección Pruebas del skill `angular-convenciones`.
 4. Los tests deben compilar. Que fallen porque el código todavía no existe es lo esperado en este paso.
-   - Comprueba en la salida de `dotnet test` el motivo de cada test que falla: debe ser el código que falta (`NotImplementedException`, una ruta inexistente). Si alguno falla en la preparación (una excepción de un doble de prueba o del `FakeTimeProvider`, que no permite retroceder), corrige el test antes de entregarlo.
+   - Comprueba en la salida de `dotnet test` (backend) o `ng test --watch=false` (frontend) el motivo de cada test que falla: debe ser el código que falta (`NotImplementedException`, una ruta inexistente). Si alguno falla en la preparación (una excepción de un doble de prueba o del `FakeTimeProvider`, que no permite retroceder), corrige el test antes de entregarlo.
 5. Entrega una lista de los tests creados, agrupados por regla, indicando cuáles cubren cada criterio del issue.

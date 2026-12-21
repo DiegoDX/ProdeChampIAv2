@@ -9,7 +9,7 @@ Aplica estas reglas a todo el código en `/frontend`, además de las de `CLAUDE.
 
 ## Estructura
 - `src/app/core/`: servicios globales, interceptores, guards y modelos compartidos.
-- `src/app/features/<feature>/`: una carpeta por funcionalidad (`auth`, `leagues`, `predictions`, `ranking`), con sus componentes, servicios y rutas.
+- `src/app/features/<feature>/`: una carpeta por funcionalidad (`admin`, `auth`, `leagues`, `predictions`, `ranking`), con sus componentes, servicios y rutas.
 - `src/app/shared/`: componentes, pipes y utilidades reutilizables sin lógica de negocio.
 
 ## Componentes

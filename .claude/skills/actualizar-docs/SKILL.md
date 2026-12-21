@@ -12,7 +12,7 @@ Recibe el número del PR que se acaba de aceptar (o revisa los últimos merges c
 1. Lee `CLAUDE.md`, `README.md` y el diff del PR con `gh pr diff <n>`.
 2. Revisa si el PR cambió algo que la documentación deba reflejar:
    - Cómo ejecutar, configurar o probar el proyecto → `README.md`
-   - Endpoints nuevos o modificados → sección de API del `README.md` (lista breve: método, ruta, para qué sirve, quién puede usarlo)
+   - Endpoints nuevos o modificados → lista de endpoints en "Compilar, probar y ejecutar" del `README.md` (breve: método, ruta, para qué sirve, quién puede usarlo)
    - Decisiones de arquitectura o reglas del prode → `CLAUDE.md`
    - Despliegue → `docs/deployment.md`
 3. Si no hay nada que actualizar, dilo y no cambies nada.

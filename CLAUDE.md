@@ -5,7 +5,7 @@ Aplicación web para pronósticos de fútbol entre amigos (prode). Un grupo crea
 ## Stack
 - Backend: .NET (LTS), C#, EF Core, SQL Server, en /backend
 - Frontend: Angular, en /frontend
-- Tests: xUnit (backend)
+- Tests: xUnit (backend), Vitest (frontend)
 
 ## Idioma y convenciones
 - Código en inglés: nombres de clases, entidades, propiedades, métodos, variables, tablas y columnas de la base de datos (ej. `User`, `League`, `Match`, `Prediction`).
@@ -19,7 +19,7 @@ Clean Architecture con cuatro proyectos: Domain, Application, Infrastructure, Ap
 - Domain no depende de nadie.
 - Application depende solo de Domain.
 - Infrastructure implementa las interfaces definidas en Application.
-- Api solo orquesta; sin lógica de negocio en controladores.
+- Api solo orquesta, con minimal APIs en `Endpoints/`; sin lógica de negocio en los endpoints.
 - La hora actual se obtiene con `TimeProvider` inyectado, nunca con `DateTime.UtcNow` directo.
 
 ## Reglas del prode (lógica de dominio pura, sin BD ni HTTP)
@@ -46,4 +46,6 @@ Clean Architecture con cuatro proyectos: Domain, Application, Infrastructure, Ap
 - `implementar-issue`: implementar un issue y abrir el PR.
 - `revisar-pr`: revisar un PR (usar en una sesión nueva, no en la que escribió el código).
 - `actualizar-docs`: actualizar documentación después de un merge.
-- `angular-convenciones`: convenciones del frontend (desde el issue del esqueleto de Angular).
+- `angular-convenciones`: convenciones del frontend.
+- `ciclo-issues`: trabajar varios issues en cadena, deteniéndose antes de cada merge.
+- `registrar-aprendizaje`: convertir un error o corrección en una regla.
