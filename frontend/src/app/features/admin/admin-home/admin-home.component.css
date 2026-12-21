@@ -1,0 +1,31 @@
+.admin {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.back {
+  color: #1f6f43;
+}
+
+.admin h2 {
+  font-size: 1.1rem;
+}
+
+.tournaments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tournaments li {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #dde1e7;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #b3261e;
+}

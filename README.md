@@ -174,4 +174,5 @@ npm test -- --watch=false  # tests (Vitest), una sola pasada
 **Qué hay**
 - Registro, inicio de sesión y cierre de sesión. El token se guarda en `localStorage` y se envía en cada petición al API.
 - "Mis ligas" como pantalla de inicio, protegida: sin sesión redirige al login, y si la API responde 401 (token vencido) se cierra la sesión y vuelve al login.
-- Estructura: `src/app/core` (sesión, guard e interceptor), `src/app/features/<funcionalidad>` y `src/app/shared`. Las convenciones están en el skill `angular-convenciones`.
+- Zona de administración en `/admin`, con enlace desde "Mis ligas" solo para el administrador. Por ahora lista los torneos cargados; un usuario común que entra a mano vuelve a "Mis ligas".
+- Estructura: `src/app/core` (sesión, guards e interceptor), `src/app/features/<funcionalidad>` y `src/app/shared`. Las convenciones están en el skill `angular-convenciones`.

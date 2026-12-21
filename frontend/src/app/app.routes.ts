@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/auth/admin.guard';
 import { authGuard } from './core/auth/auth.guard';
 
 // Rutas con carga diferida. Las privadas usan authGuard: sin sesión redirigen al login.
+// La zona de administración usa adminGuard en la ruta padre, que protege también a sus hijas.
 export const routes: Routes = [
   {
     path: '',
@@ -38,6 +40,11 @@ export const routes: Routes = [
       import('./features/leagues/league-detail/league-detail.component').then(
         (m) => m.LeagueDetailComponent,
       ),
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
   },
   {
     path: 'login',

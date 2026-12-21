@@ -8,6 +8,9 @@
   <nav class="actions">
     <a routerLink="/leagues/new">Crear liga</a>
     <a routerLink="/leagues/join">Unirme con un código</a>
+    @if (currentUser()?.isAdmin) {
+      <a routerLink="/admin">Administración</a>
+    }
   </nav>
 
   @if (loading()) {

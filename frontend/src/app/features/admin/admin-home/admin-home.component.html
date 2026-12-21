@@ -1,0 +1,19 @@
+<section class="admin">
+  <a routerLink="/" class="back">← Mis ligas</a>
+  <h1>Administración</h1>
+  <h2>Torneos</h2>
+
+  @if (loading()) {
+    <p>Cargando torneos…</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (tournaments().length === 0) {
+    <p>No hay torneos disponibles.</p>
+  } @else {
+    <ul class="tournaments">
+      @for (tournament of tournaments(); track tournament.id) {
+        <li>{{ tournament.name }}</li>
+      }
+    </ul>
+  }
+</section>
