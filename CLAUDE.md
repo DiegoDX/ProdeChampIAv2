@@ -37,13 +37,17 @@ Clean Architecture con cuatro proyectos: Domain, Application, Infrastructure, Ap
 - El PR debe cerrar su issue ("Closes #n") y explicar qué se hizo y por qué.
 - Todo cambio de lógica lleva tests. No hacer merge con el CI en rojo.
 - Nunca borrar, desactivar ni debilitar un test para que pase.
-- No agregar funcionalidad fuera del alcance del issue.
+- Hacer solo lo pedido, sin agregar funcionalidad fuera del alcance del issue. Si aparece otra cosa, anotarla al final y no tocarla.
+- Probar una vez lo que se cambió, y todo lo demás una vez al final.
+- No medir, comparar ni repetir lo que ya pasó si el usuario no lo pide.
+- Si es un cambio peligroso o un fallo difícil de repetir, comprobar todo lo que haga falta.
 - Nunca guardar contraseñas, claves ni cadenas de conexión reales en el repo.
 
 ## Skills del proyecto
 - `nuevo-issue`: redactar y crear un issue a partir de una idea.
 - `escribir-tests`: escribir los tests de un issue antes del código.
 - `implementar-issue`: implementar un issue y abrir el PR.
+- `verify`: abrir lo terminado como un usuario, intentar romperlo y arreglar lo que falle antes de decir que está listo.
 - `revisar-pr`: revisar un PR (usar en una sesión nueva, no en la que escribió el código).
 - `actualizar-docs`: actualizar documentación después de un merge.
 - `angular-convenciones`: convenciones del frontend.
