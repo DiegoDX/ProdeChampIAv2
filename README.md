@@ -158,6 +158,10 @@ dotnet list package --vulnerable --include-transitive --no-restore
 
 Si una regla del analizador no tiene sentido para el proyecto, se desactiva en `backend/.editorconfig` con un comentario que explique por qué; nunca con `#pragma` en el código.
 
+**Despliegue del frontend**
+
+En cada push a `main`, si los jobs `backend` y `frontend` pasan, el job `deploy-frontend` publica Angular en Azure Static Web Apps. Usa el secreto del repositorio `AZURE_STATIC_WEB_APPS_API_TOKEN` (el token de despliegue del sitio). `frontend/public/staticwebapp.config.json` hace que las rutas de Angular funcionen al recargar la página. La API todavía se publica a mano.
+
 ### Ejecutar el frontend
 
 **Requisitos**
@@ -165,7 +169,7 @@ Si una regla del analizador no tiene sentido para el proyecto, se desactiva en `
 - El backend corriendo (ver arriba). En desarrollo la API permite CORS desde `http://localhost:4200`; para otros orígenes se configura la lista `Cors:AllowedOrigins`.
 
 **Configuración**
-- La URL de la API está en `frontend/src/environments/environment.development.ts` (`apiUrl`, por defecto `http://localhost:5231`, el perfil `http` de `launchSettings.json`). Para producción, en `environment.ts`; vacío significa el mismo origen que el frontend.
+- La URL de la API está en `frontend/src/environments/environment.development.ts` (`apiUrl`, por defecto `http://localhost:5231`, el perfil `http` de `launchSettings.json`). Para producción, en `environment.ts`, apunta a la API publicada en Azure; esa API debe permitir el dominio del sitio en `Cors:AllowedOrigins`.
 
 **Comandos** (desde la carpeta `frontend`)
 ```bash
