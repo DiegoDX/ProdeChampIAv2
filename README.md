@@ -4,6 +4,8 @@
 
 Aplicación web para pronósticos de fútbol entre amigos. Un grupo crea una liga sobre un torneo (Mundial, Copa América), cada integrante pronostica los partidos y elige campeón y goleador. Gana quien acumule más puntos.
 
+**App publicada:** https://salmon-wave-08e07fb1e.4.azurestaticapps.net
+
 ## Reglas de puntaje
 | Acierto | Puntos |
 |---|---|
@@ -158,10 +160,6 @@ dotnet list package --vulnerable --include-transitive --no-restore
 
 Si una regla del analizador no tiene sentido para el proyecto, se desactiva en `backend/.editorconfig` con un comentario que explique por qué; nunca con `#pragma` en el código.
 
-**Despliegue del frontend**
-
-En cada push a `main`, si los jobs `backend` y `frontend` pasan, el job `deploy-frontend` publica Angular en Azure Static Web Apps. Usa el secreto del repositorio `AZURE_STATIC_WEB_APPS_API_TOKEN` (el token de despliegue del sitio). `frontend/public/staticwebapp.config.json` hace que las rutas de Angular funcionen al recargar la página. La API todavía se publica a mano.
-
 ### Ejecutar el frontend
 
 **Requisitos**
@@ -185,3 +183,19 @@ npm test -- --watch=false  # tests (Vitest), una sola pasada
 - Detalle de liga con las pestañas Partidos y Ranking. En Partidos, la sección "Campeón y goleador" se puede editar hasta que comienza el primer partido del torneo; después queda en solo lectura.
 - Zona de administración en `/admin`, con enlace desde "Mis ligas" solo para el administrador. Permite importar un torneo desde un archivo JSON, con vista previa (`/admin/tournaments/import`). Lista los torneos cargados y, desde cada uno, se cargan y corrigen los resultados de los partidos ya comenzados (`/admin/tournaments/:id/results`) y, desde que empieza el torneo, el campeón y los goleadores (`/admin/tournaments/:id/final-result`); un usuario común que entra a mano vuelve a "Mis ligas".
 - Estructura: `src/app/core` (sesión, guards e interceptor), `src/app/features/<funcionalidad>` y `src/app/shared`. Las convenciones están en el skill `angular-convenciones`.
+
+## Arquitectura y despliegue
+
+La app corre en Azure, en planes gratuitos:
+
+| Parte | Servicio | Qué hace |
+|---|---|---|
+| Frontend | Static Web Apps | Sirve Angular como sitio estático con HTTPS |
+| API | App Service | Corre `Prode.Api`; solo acepta llamadas del navegador desde el dominio del frontend (CORS) |
+| Base de datos | Azure SQL Database | Guarda los datos; solo la usa la API |
+
+El navegador carga Angular desde Static Web Apps, Angular llama a la API por HTTPS y la API consulta la base de datos.
+
+En cada push a `main`, si pasan los jobs `backend` y `frontend` del CI, se publican las dos partes (`deploy-frontend` y `deploy-api`). La cadena de conexión, la clave JWT y el email del administrador son variables de entorno de App Service, nunca del repositorio. Las migraciones se aplican a mano.
+
+Los pasos para desplegar desde cero están en [docs/deployment.md](docs/deployment.md).
